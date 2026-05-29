@@ -1,10 +1,6 @@
 # Directory Structure
 
-This project structure uses Express with EJS views.
-
-The `.ejs` files live in `views/` because they are server-rendered templates. CSS, client-side JavaScript, images, and icons live in `public/` because they are static files served to the browser.
-
-## Recommended Structure
+This project structure keeps the backend organized while supporting Express, EJS views, CSS, JavaScript, MongoDB, and media uploads.
 
 ```txt
 tapitude-creator-hub/
@@ -19,8 +15,9 @@ tapitude-creator-hub/
 │   ├── directory-structure.md
 │   ├── api-plan.md
 │   ├── database-schema.md
-│   ├── auth-and-roles.md
 │   ├── content-strategy.md
+│   ├── media-and-storage.md
+│   ├── auth-and-roles.md
 │   └── deployment-plan.md
 │
 ├── src/
@@ -47,7 +44,8 @@ tapitude-creator-hub/
 │   ├── models/
 │   │   ├── user.model.js
 │   │   ├── creatorProfile.model.js
-│   │   ├── contentPage.model.js
+│   │   ├── contentPost.model.js
+│   │   ├── mediaAsset.model.js
 │   │   ├── theme.model.js
 │   │   └── auditLog.model.js
 │   │
@@ -55,11 +53,13 @@ tapitude-creator-hub/
 │   │   ├── auth.service.js
 │   │   ├── user.service.js
 │   │   ├── content.service.js
+│   │   ├── media.service.js
 │   │   └── theme.service.js
 │   │
 │   ├── middleware/
 │   │   ├── requireAuth.js
 │   │   ├── requireRole.js
+│   │   ├── uploadMedia.js
 │   │   ├── validateRequest.js
 │   │   ├── notFound.js
 │   │   └── errorHandler.js
@@ -67,7 +67,8 @@ tapitude-creator-hub/
 │   ├── validators/
 │   │   ├── auth.validator.js
 │   │   ├── user.validator.js
-│   │   └── content.validator.js
+│   │   ├── content.validator.js
+│   │   └── media.validator.js
 │   │
 │   └── utils/
 │       ├── createSlug.js
@@ -76,39 +77,11 @@ tapitude-creator-hub/
 │
 ├── views/
 │   ├── errors/
-│   │   ├── 403.ejs
-│   │   ├── 404.ejs
-│   │   └── 500.ejs
-│   │
 │   ├── forms/
-│   │   ├── login.ejs
-│   │   ├── creator-account.ejs
-│   │   ├── content-page.ejs
-│   │   └── profile.ejs
-│   │
 │   ├── partials/
-│   │   ├── head.ejs
-│   │   ├── nav.ejs
-│   │   ├── sidebar.ejs
-│   │   ├── footer.ejs
-│   │   └── scripts.ejs
-│   │
 │   ├── admin/
-│   │   ├── dashboard.ejs
-│   │   ├── creators.ejs
-│   │   └── creator-details.ejs
-│   │
 │   ├── creator/
-│   │   ├── dashboard.ejs
-│   │   ├── content-list.ejs
-│   │   ├── content-editor.ejs
-│   │   └── preview.ejs
-│   │
-│   ├── public/
-│   │   └── content-page.ejs
-│   │
-│   ├── home.ejs
-│   └── about.ejs
+│   └── public/
 │
 ├── public/
 │   ├── css/
@@ -117,6 +90,7 @@ tapitude-creator-hub/
 │   │   │   └── reset.css
 │   │   │
 │   │   ├── components/
+│   │   │   ├── buttons.css
 │   │   │   ├── cards.css
 │   │   │   ├── nav.css
 │   │   │   ├── sidebar.css
@@ -147,82 +121,64 @@ tapitude-creator-hub/
 │       ├── images/
 │       └── icons/
 │
+├── uploads/
+│   └── .gitkeep
+│
 └── tests/
-```
-
-## Important Clarification
-
-The `views/` folder should hold EJS templates, not regular `.html` files.
-
-The `public/` folder should hold static frontend assets:
-
-- CSS
-- Browser JavaScript
-- Images
-- Icons
-
-This means the app can render pages like this:
-
-```js
-res.render("creator/dashboard", {
-  title: "Creator Dashboard",
-  user: req.user
-});
-```
-
-And the EJS template can load CSS like this:
-
-```html
-<link rel="stylesheet" href="/css/main.css">
 ```
 
 ## Folder Responsibilities
 
+### `src/`
+
+Holds the backend code.
+
+### `routes/`
+
+Defines routes and connects them to controllers.
+
+### `controllers/`
+
+Handles requests and responses.
+
+### `services/`
+
+Contains business logic, including content and media-related logic.
+
+### `models/`
+
+Defines MongoDB/Mongoose models.
+
+### `middleware/`
+
+Handles repeated request logic such as authentication, role checks, validation, media uploads, and errors.
+
 ### `views/`
 
-Holds EJS templates that Express renders into HTML.
+Holds EJS templates rendered by Express.
 
-### `views/errors/`
+### `public/`
 
-Holds error pages such as 403, 404, and 500.
+Holds static browser-facing files like CSS, client-side JavaScript, images, and icons.
 
-### `views/forms/`
+### `uploads/`
 
-Holds form templates such as login, creator account creation, content creation, and profile editing.
+Holds uploaded media files during local development.
 
-### `views/partials/`
+Uploaded files should not be committed to GitHub. The folder can be tracked with `.gitkeep`, but actual uploaded media should be ignored.
 
-Holds reusable EJS pieces such as the page head, navigation, sidebar, footer, and scripts.
+Recommended `.gitignore` section:
 
-### `views/admin/`
-
-Holds admin dashboard pages.
-
-### `views/creator/`
-
-Holds creator dashboard pages.
-
-### `views/public/`
-
-Holds public-facing content page templates that consumers see after scanning an NFC chip.
-
-### `public/css/`
-
-Holds CSS files. The CSS structure can still use layers.
-
-### `public/js/`
-
-Holds JavaScript that runs in the browser.
-
-### `public/assets/`
-
-Holds static images and icons used by the site.
+```txt
+uploads/*
+!uploads/.gitkeep
+```
 
 ## CSS Layer Plan
 
-Even though the pages are now EJS templates, the CSS structure can stay organized with cascade layers.
+Since the project may use advanced CSS features like cascade layers, `main.css` can control the layer order.
 
-Example `public/css/main.css`:
+Example:
 
 ```css
 @layer reset, tokens, base, layout, components, utilities;
@@ -237,19 +193,18 @@ Example `public/css/main.css`:
 @import url("./layout/public-page.css") layer(layout);
 @import url("./components/cards.css") layer(components);
 @import url("./components/nav.css") layer(components);
-@import url("./components/sidebar.css") layer(components);
 @import url("./components/theme-toggle.css") layer(components);
 @import url("./utilities/utilities.css") layer(utilities);
 ```
 
 ## Why This Structure Works
 
-This structure matches a typical Express/EJS project while still keeping the backend organized.
+This structure is simple enough for the MVP but still organized enough for the project to grow.
 
-It separates the app into clear areas:
+It separates:
 
-- `src/` for backend logic
-- `views/` for rendered pages
-- `public/` for static assets
-- `docs/` for planning documentation
-- `tests/` for tests
+- Backend logic in `src/`
+- EJS templates in `views/`
+- Static assets in `public/`
+- Uploaded development media in `uploads/`
+- Planning documentation in `docs/`
