@@ -3,7 +3,7 @@
 This project structure keeps the backend organized while supporting Express, EJS views, CSS, JavaScript, MongoDB, and media uploads.
 
 ```txt
-tapitude-creator-hub/
+tapitude/
 │
 ├── README.md
 ├── package.json
