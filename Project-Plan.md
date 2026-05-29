@@ -2,7 +2,7 @@
 
 ## Project Summary
 
-Tapitude Creator Hub is a simple dashboard where content creators can manage content that will eventually be viewed by consumers through NFC-connected public URLs.
+Tapitude Creator Hub is a dashboard where content creators can manage posts that will eventually be viewed by consumers through NFC-connected public URLs.
 
 The current scope is focused on:
 
@@ -10,10 +10,12 @@ The current scope is focused on:
 - Admin dashboard
 - Backend API
 - MongoDB database
+- Media upload support
+- Public consumer view
 - Documentation
 - Deployment/scalability planning
 
-The NFC chip implementation is not the main focus yet. The main focus is making sure content can be created, stored, customized, and displayed through public URLs.
+The NFC chip implementation is not the main focus yet. The main focus is making sure creator content can be created, stored, customized, published, and displayed through public URLs.
 
 ## Recommended Stack
 
@@ -22,8 +24,8 @@ The NFC chip implementation is not the main focus yet. The main focus is making 
 - **Frontend:** EJS views, CSS, and client-side JavaScript
 - **API style:** REST-style endpoints
 - **Authentication:** Session or cookie-based login for dashboard users
+- **Media uploads:** Local uploads for development, cloud storage recommended for production
 
-## Express Views Direction
 
 Since the project is using Express, the HTML pages should be handled as EJS templates inside a `views/` folder.
 
@@ -52,49 +54,41 @@ Recommended approach:
 
 - Creator login
 - View dashboard
-- Create content pages
-- Edit content pages
-- Save content as draft
+- Create content posts
+- Edit content posts
+- Upload media for posts
 - Schedule content for later
 - Publish content right away
-- Preview public page
+- Preview public post/page
 - Customize page theme
 
 ### Public Consumer Features
 
-- View a public content page
+- View a creator's public content page
+- View the latest 10 published posts from that creator
+- View individual public posts
 - No login required
-- Access page through a public slug/URL
+- Access content through a public URL connected to an NFC chip
 
-Example:
+Example public creator history route:
 
 ```txt
-/p/:slug
+/c/:creatorSlug
 ```
 
-## No Internal Media Storage
+Example individual post route:
 
-Tapitude should not store uploaded media files or documents for creators in the MVP.
+```txt
+/p/:postSlug
+```
 
-Instead, Tapitude should store:
+## Media Upload Direction
 
-- Text content
-- Titles and descriptions
-- External links
-- Embed URLs
-- Theme and layout settings
-- Public slug/URL information
-- Publishing status and schedule information
+Tapitude now supports media uploads for creator posts.
 
-If a creator wants to show a video, image, PDF, or other media, they should use a URL from another platform instead of uploading the file directly to Tapitude.
+For development, media can be stored in a local `uploads/` folder. Uploaded files should not be committed to GitHub.
 
-Examples:
-
-- YouTube/Vimeo video link
-- Google Drive or Dropbox document link
-- Cloud-hosted image URL
-- Social media post embed
-- Creator's own website link
+For production, the team should plan for a dedicated storage service such as Cloudinary, AWS S3, Google Cloud Storage, Azure Blob Storage, or another sponsor-approved storage provider.
 
 ## MVP Scope
 
@@ -102,14 +96,15 @@ The MVP should stay focused:
 
 - Admin can create creator accounts
 - Creator can log in
-- Creator can create/edit content
+- Creator can create/edit content posts
+- Creator can upload media for posts
 - Creator can schedule or publish content
-- Public page displays published content
-- MongoDB stores users, content, and theme settings
+- Public creator page displays the latest 10 published posts
+- Individual public post pages display post details and media
+- MongoDB stores users, creator profiles, content posts, media metadata, and theme settings
 
 ## Future Improvements
 
-- External media links and embeds
 - Analytics
 - Password reset
 - Email invitations
@@ -119,3 +114,5 @@ The MVP should stay focused:
 - Archive status
 - Full Swagger/OpenAPI documentation
 - Draft-saving/autosave if creators request it later
+- Cloud media storage integration
+- Media optimization/transcoding
