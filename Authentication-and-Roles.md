@@ -19,6 +19,8 @@ Possible permissions:
 - View creator accounts
 - Edit creator account status
 - View creator content for support/moderation
+- Review uploaded media if needed
+- Disable inappropriate or broken content if needed
 
 ## Creator
 
@@ -27,9 +29,9 @@ Creators can manage their own content.
 Possible permissions:
 
 - View their dashboard
-- Create content pages
-- Edit their own content pages
-- Save drafts
+- Create content posts
+- Edit their own content posts
+- Upload media for their own posts
 - Schedule posts
 - Publish posts
 - Customize content page themes
@@ -38,11 +40,16 @@ Possible permissions:
 
 Consumers do not need accounts.
 
-They only view public content pages through a URL like:
+They can view public creator content through URLs connected to NFC chips.
+
+Recommended public routes:
 
 ```txt
-/p/:slug
+/c/:creatorSlug
+/p/:postSlug
 ```
+
+The creator route should show the latest 10 published posts from that creator.
 
 ## Auth Recommendation
 
@@ -56,3 +63,4 @@ The app should include:
 - Protected dashboard routes
 - Role-based middleware
 - Secure environment variables
+- Media upload restrictions so creators can only manage their own files/posts
