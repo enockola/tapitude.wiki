@@ -1,12 +1,12 @@
-## MongoDB Collection Relationship Diagram
 
 ```mermaid
 erDiagram
     USERS ||--o| CREATOR_PROFILES : "has profile"
-    USERS ||--o{ CONTENT_PAGES : "creates"
+    USERS ||--o{ CONTENT_POSTS : "creates"
     USERS ||--o{ THEMES : "owns"
     USERS ||--o{ AUDIT_LOGS : "performs actions"
-    THEMES ||--o{ CONTENT_PAGES : "styles"
+    CONTENT_POSTS ||--o{ MEDIA_ASSETS : "has media"
+    THEMES ||--o{ CONTENT_POSTS : "styles"
 
     USERS {
         ObjectId _id
@@ -23,27 +23,42 @@ erDiagram
         ObjectId _id
         ObjectId userId
         string displayName
-        string brandName
+        string creatorSlug
         string bio
+        string profileImageUrl
+        string brandName
         Date createdAt
         Date updatedAt
     }
 
-    CONTENT_PAGES {
+    CONTENT_POSTS {
         ObjectId _id
         ObjectId creatorId
         ObjectId themeId
         string title
         string slug
         string body
+        string buttonText
         string externalLink
-        string embedUrl
-        string embedType
         string status
         Date scheduledFor
         Date publishedAt
         Date createdAt
         Date updatedAt
+    }
+
+    MEDIA_ASSETS {
+        ObjectId _id
+        ObjectId creatorId
+        ObjectId contentPostId
+        string fileName
+        string originalName
+        string fileType
+        string mimeType
+        number sizeBytes
+        string fileUrl
+        string storageProvider
+        Date createdAt
     }
 
     THEMES {
@@ -69,3 +84,5 @@ erDiagram
         Date createdAt
     }
 ```
+
+This is not a strict relational ERD. It is a MongoDB collection relationship diagram that shows how documents reference each other.
