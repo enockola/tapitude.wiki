@@ -2,9 +2,20 @@
 
 ## Main Clarification
 
-Tapitude does not need to store uploaded documents, videos, images, or large media files in the MVP.
+Tapitude supports creator content posts with media uploads.
 
-Instead, Tapitude should store the content page information needed to display a public page to consumers.
+Creators can create posts that include:
+
+- Title
+- Body/description text
+- Uploaded media
+- Button/link text
+- External link
+- Theme/layout settings
+- Publishing status
+- Scheduled publish time
+
+Consumers can view the latest 10 published posts from a creator.
 
 ## What Tapitude Stores
 
@@ -12,10 +23,9 @@ Tapitude stores structured content in MongoDB, such as:
 
 ```txt
 title
-description/body text
-external links
-embed URL
-embed type
+body
+buttonText
+externalLink
 theme settings
 layout settings
 status
@@ -23,61 +33,98 @@ scheduledFor
 publishedAt
 slug
 creatorId
+media metadata
 ```
 
-This means the app stores the instructions and information needed to build the public page, not the actual media file itself.
-
-## What Tapitude Does Not Store
-
-Tapitude should not store:
+Tapitude also stores media metadata, such as:
 
 ```txt
-uploaded videos
-uploaded PDFs
-uploaded images
-uploaded audio files
-large document files
-creator file libraries
+fileName
+originalName
+fileType
+mimeType
+sizeBytes
+fileUrl
+storageProvider
+contentPostId
+creatorId
 ```
 
-## How Media Can Still Appear on the Public Page
+## Uploaded Media
 
-If creators want to show media, they can provide links or embeds from another platform.
+Creators can upload media for their posts.
 
-Examples:
+Possible MVP upload types:
 
-- YouTube or Vimeo video link
-- Google Drive or Dropbox document link
-- Image URL hosted elsewhere
-- Social media post link/embed
-- Creator website link
-- Link to a file already hosted by the creator
+```txt
+images
+videos
+documents
+```
 
-Tapitude saves the link/embed and displays it on the public content page.
+The team should confirm exact upload limits with the sponsors.
+
+Examples of limits to decide:
+
+```txt
+maximum file size
+allowed file types
+number of files per post
+image/video/document support
+whether PDFs are allowed
+whether videos are allowed in MVP
+```
+
+## Public Creator Content History
+
+Consumers should be able to view a creator's latest 10 published posts.
+
+Recommended public creator URL:
+
+```txt
+/c/:creatorSlug
+```
+
+The public page should show:
+
+- Creator name/brand
+- Latest 10 published posts
+- Media preview when available
+- Post title
+- Short description/body preview
+- Link to view an individual post
+
+## Individual Public Post
+
+Recommended individual post URL:
+
+```txt
+/p/:postSlug
+```
+
+The individual post page should show:
+
+- Post title
+- Full body text
+- Uploaded media
+- Button/link if provided
+- Creator branding/theme
 
 ## Example Flow
 
 1. Admin creates a creator account.
 2. Creator logs into Tapitude.
-3. Creator creates a content page.
-4. Creator enters a title, description, button text, external link, and optional embed URL.
-5. Creator chooses a theme or colors.
-6. Creator publishes the content page.
-7. Tapitude creates a public URL like:
-
-```txt
-/p/summer-drop-2026
-```
-
-8. The NFC chip points to that public URL.
-9. Consumer scans the NFC chip.
-10. Consumer sees the public Tapitude page.
-
-## Why This Works
-
-The NFC chip does not need to store the content itself. It only needs to point to a URL.
-
-The public Tapitude page loads content from MongoDB and displays it to the consumer.
+3. Creator creates a post.
+4. Creator enters a title, body text, and optional button/link.
+5. Creator uploads media if needed.
+6. Creator chooses a theme or colors.
+7. Creator publishes the post or schedules it for later.
+8. Tapitude stores the post in MongoDB.
+9. Tapitude stores media metadata in MongoDB.
+10. The uploaded media is stored in the selected storage location.
+11. The NFC chip points to the creator's public page.
+12. Consumer scans the NFC chip.
+13. Consumer sees the creator's latest 10 published posts.
 
 ## Recommended MVP Content Fields
 
@@ -86,30 +133,31 @@ title
 body
 buttonText
 externalLink
-embedUrl
-embedType
 themeId
 status
 scheduledFor
 publishedAt
 slug
+creatorId
 ```
 
-## Suggested Embed Types
+## Recommended Media Fields
 
 ```txt
-none
-youtube
-vimeo
-imageUrl
-googleDrive
-dropbox
-externalWebsite
-socialPost
+creatorId
+contentPostId
+fileName
+originalName
+fileType
+mimeType
+sizeBytes
+fileUrl
+storageProvider
+createdAt
 ```
 
 ## Important Design Decision
 
-Use the phrase "create content page" instead of "upload media" when describing the MVP.
+Use the phrase "create content posts" instead of only "create content pages."
 
-This helps avoid confusion because creators are not uploading files to Tapitude. They are creating a public content page that can include text, links, and embeds.
+This better matches the updated sponsor direction because creators will create multiple posts, and consumers can see a history of the latest 10 posts.
