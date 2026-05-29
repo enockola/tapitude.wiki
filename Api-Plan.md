@@ -32,31 +32,69 @@ PATCH /api/creator/profile
 
 Creator routes should be protected so only logged-in creators can access their own information.
 
-## Content Page Routes
+## Content Post Routes
 
 ```txt
-GET    /api/content-pages
-POST   /api/content-pages
-GET    /api/content-pages/:id
-PATCH  /api/content-pages/:id
-DELETE /api/content-pages/:id
+GET    /api/content-posts
+POST   /api/content-posts
+GET    /api/content-posts/:id
+PATCH  /api/content-posts/:id
+DELETE /api/content-posts/:id
 ```
+
+The `POST` and `PATCH` routes should support media uploads.
 
 Possible content actions:
 
 ```txt
-PATCH /api/content-pages/:id/publish
-PATCH /api/content-pages/:id/schedule
-PATCH /api/content-pages/:id/unpublish
+PATCH /api/content-posts/:id/publish
+PATCH /api/content-posts/:id/schedule
+PATCH /api/content-posts/:id/unpublish
 ```
 
-## Public Content Route
+## Media Routes
+
+For development, uploaded media can be served from a local uploads route:
 
 ```txt
-GET /p/:slug
+GET /uploads/:filename
 ```
 
-This route should only show content that is published.
+For production, this may be replaced by a cloud storage URL.
+
+## Public Consumer Routes
+
+Consumers do not need accounts.
+
+### Public creator history
+
+```txt
+GET /c/:creatorSlug
+```
+
+This route should show the latest 10 published posts from that creator.
+
+Example query behavior:
+
+```txt
+Find posts where:
+creatorId = selected creator
+status = published
+
+Sort by:
+publishedAt descending
+
+Limit:
+10
+```
+
+### Individual public post
+
+```txt
+GET /p/:postSlug
+```
+
+This route should show one published post by slug.
 
 ## Health Check Route
 
