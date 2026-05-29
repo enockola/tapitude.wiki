@@ -4,9 +4,100 @@ MongoDB collections will likely include:
 
 - `users`
 - `creator_profiles`
-- `content_pages`
+- `content_posts`
+- `media_assets`
 - `themes`
 - `audit_logs`
+
+## MongoDB Collection Relationship Diagram
+
+```mermaid
+erDiagram
+    USERS ||--o| CREATOR_PROFILES : "has profile"
+    USERS ||--o{ CONTENT_POSTS : "creates"
+    USERS ||--o{ THEMES : "owns"
+    USERS ||--o{ AUDIT_LOGS : "performs actions"
+    CONTENT_POSTS ||--o{ MEDIA_ASSETS : "has media"
+    THEMES ||--o{ CONTENT_POSTS : "styles"
+
+    USERS {
+        ObjectId _id
+        string name
+        string email
+        string passwordHash
+        string role
+        string status
+        Date createdAt
+        Date updatedAt
+    }
+
+    CREATOR_PROFILES {
+        ObjectId _id
+        ObjectId userId
+        string displayName
+        string creatorSlug
+        string bio
+        string profileImageUrl
+        string brandName
+        Date createdAt
+        Date updatedAt
+    }
+
+    CONTENT_POSTS {
+        ObjectId _id
+        ObjectId creatorId
+        ObjectId themeId
+        string title
+        string slug
+        string body
+        string buttonText
+        string externalLink
+        string status
+        Date scheduledFor
+        Date publishedAt
+        Date createdAt
+        Date updatedAt
+    }
+
+    MEDIA_ASSETS {
+        ObjectId _id
+        ObjectId creatorId
+        ObjectId contentPostId
+        string fileName
+        string originalName
+        string fileType
+        string mimeType
+        number sizeBytes
+        string fileUrl
+        string storageProvider
+        Date createdAt
+    }
+
+    THEMES {
+        ObjectId _id
+        ObjectId creatorId
+        string name
+        string fontFamily
+        string primaryColor
+        string backgroundColor
+        string buttonColor
+        string layout
+        Date createdAt
+        Date updatedAt
+    }
+
+    AUDIT_LOGS {
+        ObjectId _id
+        ObjectId actorUserId
+        string action
+        string targetType
+        ObjectId targetId
+        object metadata
+        Date createdAt
+    }
+```
+
+This is not a strict relational ERD. It is a MongoDB collection relationship diagram that shows how documents reference each other.
 
 ## `users`
 
@@ -45,6 +136,7 @@ Stores creator-specific profile information.
 _id
 userId
 displayName
+creatorSlug
 bio
 profileImageUrl
 brandName
@@ -52,26 +144,41 @@ createdAt
 updatedAt
 ```
 
+`creatorSlug` can be used for public creator pages like:
+
+```txt
+/c/demo-creator
+```
+
 ## Content Storage Direction
 
-Tapitude should not store creator-uploaded media files or documents in the MVP.
+Tapitude stores creator posts in MongoDB and supports media uploads.
 
-The database should store content records and references, such as text, links, embed URLs, status, schedule information, theme settings, and public slugs.
+The database should store:
 
-## `content_pages`
+- Post text and metadata
+- Public slugs
+- Publishing status
+- Schedule information
+- Theme settings
+- Media metadata
+- File URLs or storage references
 
-Stores the actual content that consumers see.
+The actual uploaded file may live in a local `uploads/` folder during development or in a cloud storage provider during production.
+
+## `content_posts`
+
+Stores the actual posts that consumers see.
 
 ```txt
 _id
 creatorId
+themeId
 title
 slug
 body
-externalLinks
-embedUrl
-embedType
-themeId
+buttonText
+externalLink
 status
 scheduledFor
 publishedAt
@@ -91,6 +198,44 @@ Optional future status:
 
 ```txt
 archived
+```
+
+## `media_assets`
+
+Stores metadata about uploaded media files.
+
+```txt
+_id
+creatorId
+contentPostId
+fileName
+originalName
+fileType
+mimeType
+sizeBytes
+fileUrl
+storageProvider
+createdAt
+```
+
+Recommended `fileType` values:
+
+```txt
+image
+video
+document
+other
+```
+
+Recommended `storageProvider` values:
+
+```txt
+local
+cloudinary
+s3
+gcs
+azure
+other
 ```
 
 ## `themes`
@@ -130,8 +275,24 @@ These fields will probably need indexes:
 
 ```txt
 users.email
-content_pages.creatorId
-content_pages.slug
-content_pages.status
-content_pages.scheduledFor
+creator_profiles.userId
+creator_profiles.creatorSlug
+content_posts.creatorId
+content_posts.slug
+content_posts.status
+content_posts.publishedAt
+content_posts.scheduledFor
+media_assets.creatorId
+media_assets.contentPostId
+```
+
+The latest 10 posts query should use `creatorId`, `status`, and `publishedAt`.
+
+Example:
+
+```txt
+creatorId = selected creator
+status = published
+sort by publishedAt descending
+limit 10
 ```
