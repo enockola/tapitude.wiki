@@ -1,6 +1,6 @@
 # API Plan
 
-This is the updated starter API plan for the Tapitude Creator Hub based on the current project scope and sponsor feedback.
+This is the starter API plan for the Tapitude Creator Hub based on the current project scope and sponsor feedback.
 
 ## Project API Scope
 
