@@ -6,10 +6,10 @@ This page provides a concise route map for the Tapitude Creator Hub MVP.
 
 Detailed business rules are documented in related pages:
 
-- [Authentication and Roles](auth-and-roles.md)
-- [Content Strategy](content-strategy.md)
-- [Media and Storage](media-and-storage.md)
-- [Database Schema](database-schema.md)
+- [Authentication and Roles](https://github.com/enockola/tapitude/wiki/Authentication-and-Roles)
+- [Content Strategy](https://github.com/enockola/tapitude/wiki/Content-Strategy)
+- [Media and Storage](https://github.com/enockola/tapitude/wiki/Media-and-Storage)
+- [Database Schema](https://github.com/enockola/tapitude/wiki/Database-Schema)
 
 ## Route Summary
 
@@ -55,7 +55,7 @@ DELETE /api/admin/creators/:creatorId/posts/:postId
 
 Used by admins to select a creator, view that creator's active posts, and delete posts.
 
-When an admin deletes a post, the associated media should also be deleted. See [Media and Storage](media-and-storage.md).
+When an admin deletes a post, the associated media should also be deleted. See [Media and Storage](https://github.com/enockola/tapitude/wiki/Media-and-Storage).
 
 ## Admin Analytics Route
 
@@ -191,8 +191,9 @@ The API should enforce these rules:
 
 ## Related Documentation
 
-- [Authentication and Roles](auth-and-roles.md)
-- [Content Strategy](content-strategy.md)
-- [Media and Storage](media-and-storage.md)
-- [Database Schema](database-schema.md)
-- [Express Views](express-views.md)
+- [Authentication and Roles](https://github.com/enockola/tapitude/wiki/Authentication-and-Roles)
+- [Content Strategy](https://github.com/enockola/tapitude/wiki/Content-Strategy)
+- [Media and Storage](https://github.com/enockola/tapitude/wiki/Media-and-Storage)
+- [Database Schema](https://github.com/enockola/tapitude/wiki/Database-Schema)
+- [Express Views](https://github.com/enockola/tapitude/wiki/Express-Views)
+
