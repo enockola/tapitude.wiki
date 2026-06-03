@@ -18,7 +18,7 @@ Creators create content posts that can include:
 - Published date/time
 - Public slug
 
-Media-specific details are documented in [Media and Storage](media-and-storage.md).
+Media-specific details are documented in [Media and Storage](https://github.com/enockola/tapitude/wiki/Media-and-Storage).
 
 ## Post Statuses
 
@@ -165,7 +165,7 @@ updatedAt
 
 ## Related Documentation
 
-- [Media and Storage](media-and-storage.md)
-- [API Plan](api-plan.md)
-- [Database Schema](database-schema.md)
-- [Express Views](express-views.md)
+- [Media and Storage](https://github.com/enockola/tapitude/wiki/Media-and-Storage)
+- [API Plan](https://github.com/enockola/tapitude/wiki/Api-Plan)
+- [Database Schema](https://github.com/enockola/tapitude/wiki/Database-Schema)
+- [Express Views](https://github.com/enockola/tapitude/wiki/Express-Views)
