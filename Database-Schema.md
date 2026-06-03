@@ -1,107 +1,36 @@
 # Database Schema
 
-MongoDB collections will likely include:
+## Purpose of This Page
 
-- `users`
-- `creator_profiles`
-- `content_posts`
-- `media_assets`
-- `themes`
-- `audit_logs`
+This page defines the recommended MongoDB collections, fields, indexes, and data rules for the Tapitude Creator Hub MVP.
 
-## MongoDB Collection Relationship Diagram
+## Recommended Collections
 
-```mermaid
-erDiagram
-    USERS ||--o| CREATOR_PROFILES : "has profile"
-    USERS ||--o{ CONTENT_POSTS : "creates"
-    USERS ||--o{ THEMES : "owns"
-    USERS ||--o{ AUDIT_LOGS : "performs actions"
-    CONTENT_POSTS ||--o{ MEDIA_ASSETS : "has media"
-    THEMES ||--o{ CONTENT_POSTS : "styles"
+MongoDB collections should include:
 
-    USERS {
-        ObjectId _id
-        string name
-        string email
-        string passwordHash
-        string role
-        string status
-        Date createdAt
-        Date updatedAt
-    }
-
-    CREATOR_PROFILES {
-        ObjectId _id
-        ObjectId userId
-        string displayName
-        string creatorSlug
-        string bio
-        string profileImageUrl
-        string brandName
-        Date createdAt
-        Date updatedAt
-    }
-
-    CONTENT_POSTS {
-        ObjectId _id
-        ObjectId creatorId
-        ObjectId themeId
-        string title
-        string slug
-        string body
-        string buttonText
-        string externalLink
-        string status
-        Date scheduledFor
-        Date publishedAt
-        Date createdAt
-        Date updatedAt
-    }
-
-    MEDIA_ASSETS {
-        ObjectId _id
-        ObjectId creatorId
-        ObjectId contentPostId
-        string fileName
-        string originalName
-        string fileType
-        string mimeType
-        number sizeBytes
-        string fileUrl
-        string storageProvider
-        Date createdAt
-    }
-
-    THEMES {
-        ObjectId _id
-        ObjectId creatorId
-        string name
-        string fontFamily
-        string primaryColor
-        string backgroundColor
-        string buttonColor
-        string layout
-        Date createdAt
-        Date updatedAt
-    }
-
-    AUDIT_LOGS {
-        ObjectId _id
-        ObjectId actorUserId
-        string action
-        string targetType
-        ObjectId targetId
-        object metadata
-        Date createdAt
-    }
+```txt
+users
+creator_profiles
+content_posts
+media_assets
+analytics_events
+audit_logs
 ```
 
-This is not a strict relational ERD. It is a MongoDB collection relationship diagram that shows how documents reference each other.
+## Collection Responsibility Summary
+
+| Collection | Responsibility |
+| --- | --- |
+| `users` | Admin and creator login accounts |
+| `creator_profiles` | Public creator page/profile information and theme settings |
+| `content_posts` | Creator posts shown or scheduled for public display |
+| `media_assets` | Metadata for uploaded media connected to posts |
+| `analytics_events` | Basic page/post view and click tracking, if implemented |
+| `audit_logs` | Important admin/system actions |
 
 ## `users`
 
-Stores account/login information.
+Stores authentication and account information.
 
 ```txt
 _id
@@ -110,6 +39,8 @@ email
 passwordHash
 role
 status
+createdByAdminId
+lastLoginAt
 createdAt
 updatedAt
 ```
@@ -121,59 +52,68 @@ admin
 creator
 ```
 
-Recommended account statuses:
+Recommended statuses:
 
 ```txt
 active
 disabled
 ```
 
+Notes:
+
+- Public creator signup is out of scope.
+- Creator accounts are created manually by admins.
+- Disabled creators should not be able to log in.
+
 ## `creator_profiles`
 
-Stores creator-specific profile information.
+Stores creator-specific public page information.
 
 ```txt
 _id
 userId
 displayName
 creatorSlug
+brandName
 bio
 profileImageUrl
-brandName
+supportEmail
+publicPageStatus
+themeSettings
 createdAt
 updatedAt
 ```
 
-`creatorSlug` can be used for public creator pages like:
+Recommended `publicPageStatus` values:
 
 ```txt
-/c/demo-creator
+active
+disabled
 ```
 
-## Content Storage Direction
+Recommended `themeSettings` fields:
 
-Tapitude stores creator posts in MongoDB and supports media uploads.
+```txt
+fontFamily
+primaryColor
+backgroundColor
+buttonColor
+layout
+```
 
-The database should store:
+Notes:
 
-- Post text and metadata
-- Public slugs
-- Publishing status
-- Schedule information
-- Theme settings
-- Media metadata
-- File URLs or storage references
-
-The actual uploaded file may live in a local `uploads/` folder during development or in a cloud storage provider during production.
+- `userId` references the creator's record in `users`.
+- `creatorSlug` is used for public creator pages like `/c/demo-creator`.
+- Theme settings can be embedded in `creator_profiles` for the MVP to keep the schema simpler.
 
 ## `content_posts`
 
-Stores the actual posts that consumers see.
+Stores posts created by creators.
 
 ```txt
 _id
 creatorId
-themeId
 title
 slug
 body
@@ -189,20 +129,27 @@ updatedAt
 Recommended MVP status values:
 
 ```txt
-draft
+active
 scheduled
-published
 ```
 
-Optional future status:
+Optional future status values:
 
 ```txt
-archived
+draft
+disabled
 ```
+
+Notes:
+
+- `creatorId` references the creator's user account in `users`.
+- Active posts appear publicly.
+- Scheduled posts do not appear publicly until their scheduled date/time.
+- The public creator page should query active posts only.
 
 ## `media_assets`
 
-Stores metadata about uploaded media files.
+Stores metadata for uploaded files.
 
 ```txt
 _id
@@ -215,6 +162,7 @@ mimeType
 sizeBytes
 fileUrl
 storageProvider
+storageKey
 createdAt
 ```
 
@@ -238,26 +186,44 @@ azure
 other
 ```
 
-## `themes`
+Notes:
 
-Stores personalization settings.
+- For the MVP, one media asset per post is recommended.
+- If a post is permanently deleted, its media asset and physical file should also be deleted.
+
+## `analytics_events`
+
+Stores basic analytics events if tracking is implemented.
 
 ```txt
 _id
 creatorId
-name
-fontFamily
-primaryColor
-backgroundColor
-buttonColor
-layout
+contentPostId
+eventType
+route
+referrer
+userAgent
+ipHash
 createdAt
-updatedAt
 ```
+
+Recommended `eventType` values:
+
+```txt
+creator_page_view
+post_view
+link_click
+```
+
+Notes:
+
+- Basic analytics are part of the MVP request.
+- Avoid storing unnecessary personal data.
+- If IP addresses are needed for basic counting, store a hash rather than a raw IP address.
 
 ## `audit_logs`
 
-Tracks important admin/system actions.
+Tracks important admin and system actions.
 
 ```txt
 _id
@@ -269,30 +235,79 @@ metadata
 createdAt
 ```
 
-## Helpful Indexes
-
-These fields will probably need indexes:
+Example actions:
 
 ```txt
-users.email
-creator_profiles.userId
-creator_profiles.creatorSlug
-content_posts.creatorId
-content_posts.slug
-content_posts.status
-content_posts.publishedAt
-content_posts.scheduledFor
-media_assets.creatorId
-media_assets.contentPostId
+creator_account_created
+creator_account_disabled
+creator_account_deleted
+post_deleted_by_admin
+oldest_post_auto_deleted
+scheduled_post_published
 ```
 
-The latest 10 posts query should use `creatorId`, `status`, and `publishedAt`.
+## Main Data Rules
 
-Example:
+### Active Post Limit
+
+Each creator can have up to 25 active posts.
+
+When a creator publishes a 26th active post, the system should permanently delete the oldest active post and its associated media.
+
+### Scheduled Post Limit
+
+Each creator can have up to 25 scheduled posts.
+
+If a creator already has 25 scheduled posts, the system should reject any additional scheduled post request until one of the scheduled posts is published or deleted.
+
+### Public Query Rule
+
+The public creator page should use this query behavior:
 
 ```txt
 creatorId = selected creator
-status = published
+status = active
 sort by publishedAt descending
-limit 10
+limit 25
 ```
+
+### Media Deletion Rule
+
+When a post is permanently deleted, the system should also delete:
+
+- The `content_posts` record
+- The connected `media_assets` record
+- The actual uploaded file from local or cloud storage
+
+## Helpful Indexes
+
+Recommended indexes:
+
+```txt
+users.email unique
+users.role
+users.status
+creator_profiles.userId unique
+creator_profiles.creatorSlug unique
+content_posts.creatorId
+content_posts.slug unique
+content_posts.status
+content_posts.scheduledFor
+content_posts.publishedAt
+content_posts.creatorId + status + publishedAt
+media_assets.contentPostId
+media_assets.creatorId
+analytics_events.creatorId
+analytics_events.contentPostId
+analytics_events.eventType
+analytics_events.createdAt
+audit_logs.actorUserId
+audit_logs.targetType + targetId
+```
+
+## Related Documentation
+
+- [Data Model Diagram](https://github.com/enockola/tapitude/wiki/Data-Model-Diagram)
+- [Content Strategy](https://github.com/enockola/tapitude/wiki/Content-Strategy)
+- [Media and Storage](https://github.com/enockola/tapitude/wiki/Media-and-Storage)
+- [API Plan](https://github.com/enockola/tapitude/wiki/Api-Plan)
