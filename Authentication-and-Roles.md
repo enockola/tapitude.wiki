@@ -99,6 +99,6 @@ The app should include:
 
 ## Related Documentation
 
-- [Project Plan](project-plan.md)
-- [API Plan](api-plan.md)
-- [Database Schema](database-schema.md)
+- [Project Plan](https://github.com/enockola/tapitude/wiki/Project-Plan)
+- [API Plan](https://github.com/enockola/tapitude/wiki/Api-Plan)
+- [Database Schema](https://github.com/enockola/tapitude/wiki/Database-Schema)
