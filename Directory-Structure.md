@@ -1,28 +1,24 @@
 # Directory Structure
 
-This project structure keeps the backend organized while supporting Express, EJS views, CSS, JavaScript, MongoDB, and media uploads.
+## Purpose of This Page
+
+This page defines the recommended project structure for the Tapitude Creator Hub MVP.
+
+The structure should stay simple enough for the current team to maintain while still separating routes, controllers, services, models, views, and static assets.
+
+## Recommended Structure
 
 ```txt
-tapitude/
-│
+tapitude-creator-hub/
 ├── README.md
 ├── package.json
+├── package-lock.json
 ├── .env.example
 ├── .gitignore
 │
-├── docs/
-│   ├── project-plan.md
-│   ├── directory-structure.md
-│   ├── api-plan.md
-│   ├── database-schema.md
-│   ├── content-strategy.md
-│   ├── media-and-storage.md
-│   ├── auth-and-roles.md
-│   └── deployment-plan.md
-│
 ├── src/
-│   ├── server.js
 │   ├── app.js
+│   ├── server.js
 │   │
 │   ├── config/
 │   │   ├── db.js
@@ -32,83 +28,67 @@ tapitude/
 │   │   ├── auth.routes.js
 │   │   ├── admin.routes.js
 │   │   ├── creator.routes.js
-│   │   ├── content.routes.js
-│   │   └── public.routes.js
+│   │   ├── content-post.routes.js
+│   │   ├── public.routes.js
+│   │   ├── media.routes.js
+│   │   └── health.routes.js
 │   │
 │   ├── controllers/
 │   │   ├── auth.controller.js
 │   │   ├── admin.controller.js
 │   │   ├── creator.controller.js
-│   │   └── content.controller.js
-│   │
-│   ├── models/
-│   │   ├── user.model.js
-│   │   ├── creatorProfile.model.js
-│   │   ├── contentPost.model.js
-│   │   ├── mediaAsset.model.js
-│   │   ├── theme.model.js
-│   │   └── auditLog.model.js
+│   │   ├── content-post.controller.js
+│   │   ├── public.controller.js
+│   │   ├── media.controller.js
+│   │   └── health.controller.js
 │   │
 │   ├── services/
 │   │   ├── auth.service.js
 │   │   ├── user.service.js
-│   │   ├── content.service.js
+│   │   ├── creator-profile.service.js
+│   │   ├── content-post.service.js
 │   │   ├── media.service.js
-│   │   └── theme.service.js
+│   │   ├── analytics.service.js
+│   │   └── audit-log.service.js
+│   │
+│   ├── models/
+│   │   ├── User.js
+│   │   ├── CreatorProfile.js
+│   │   ├── ContentPost.js
+│   │   ├── MediaAsset.js
+│   │   ├── AnalyticsEvent.js
+│   │   └── AuditLog.js
 │   │
 │   ├── middleware/
 │   │   ├── requireAuth.js
 │   │   ├── requireRole.js
-│   │   ├── uploadMedia.js
+│   │   ├── requireOwnership.js
+│   │   ├── upload.js
 │   │   ├── validateRequest.js
-│   │   ├── notFound.js
 │   │   └── errorHandler.js
-│   │
-│   ├── validators/
-│   │   ├── auth.validator.js
-│   │   ├── user.validator.js
-│   │   ├── content.validator.js
-│   │   └── media.validator.js
 │   │
 │   └── utils/
 │       ├── createSlug.js
-│       ├── generatePublicUrl.js
+│       ├── asyncHandler.js
+│       ├── deleteFile.js
 │       └── logger.js
 │
 ├── views/
-│   ├── errors/
-│   ├── forms/
+│   ├── layouts/
 │   ├── partials/
+│   ├── auth/
 │   ├── admin/
 │   ├── creator/
-│   └── public/
+│   ├── public/
+│   └── errors/
 │
 ├── public/
 │   ├── css/
 │   │   ├── base/
-│   │   │   ├── elements.css
-│   │   │   └── reset.css
-│   │   │
 │   │   ├── components/
-│   │   │   ├── buttons.css
-│   │   │   ├── cards.css
-│   │   │   ├── nav.css
-│   │   │   ├── sidebar.css
-│   │   │   └── theme-toggle.css
-│   │   │
 │   │   ├── layout/
-│   │   │   ├── dashboard.css
-│   │   │   ├── forms.css
-│   │   │   ├── home.css
-│   │   │   └── public-page.css
-│   │   │
 │   │   ├── tokens/
-│   │   │   ├── colors.css
-│   │   │   └── variables.css
-│   │   │
 │   │   ├── utilities/
-│   │   │   └── utilities.css
-│   │   │
 │   │   └── main.css
 │   │
 │   ├── js/
@@ -129,43 +109,30 @@ tapitude/
 
 ## Folder Responsibilities
 
-### `src/`
+| Folder | Responsibility |
+| --- | --- |
+| `docs/` | Wiki/project documentation |
+| `src/` | Backend application code |
+| `src/config/` | Database and environment configuration |
+| `src/routes/` | Route definitions |
+| `src/controllers/` | Request/response handling |
+| `src/services/` | Business logic, including post limits and media deletion |
+| `src/models/` | MongoDB/Mongoose models |
+| `src/middleware/` | Auth, role checks, validation, uploads, and error handling |
+| `src/utils/` | Small reusable helper functions |
+| `views/` | EJS templates rendered by Express |
+| `public/` | Static CSS, JavaScript, images, and icons |
+| `uploads/` | Local development media uploads |
+| `tests/` | Future automated tests |
 
-Holds the backend code.
+## Important Structure Notes
 
-### `routes/`
+- Post limit logic should live in a service, not only in the controller.
+- Media deletion logic should live in a media service or utility so it can be reused by creator delete, admin delete, and automatic 26th-post cleanup.
+- Creator ownership checks should be handled by middleware or service logic.
+- Uploaded files should not be committed to GitHub.
 
-Defines routes and connects them to controllers.
-
-### `controllers/`
-
-Handles requests and responses.
-
-### `services/`
-
-Contains business logic, including content and media-related logic.
-
-### `models/`
-
-Defines MongoDB/Mongoose models.
-
-### `middleware/`
-
-Handles repeated request logic such as authentication, role checks, validation, media uploads, and errors.
-
-### `views/`
-
-Holds EJS templates rendered by Express.
-
-### `public/`
-
-Holds static browser-facing files like CSS, client-side JavaScript, images, and icons.
-
-### `uploads/`
-
-Holds uploaded media files during local development.
-
-Uploaded files should not be committed to GitHub. The folder can be tracked with `.gitkeep`, but actual uploaded media should be ignored.
+## Uploads and GitHub
 
 Recommended `.gitignore` section:
 
@@ -176,9 +143,7 @@ uploads/*
 
 ## CSS Layer Plan
 
-Since the project may use advanced CSS features like cascade layers, `main.css` can control the layer order.
-
-Example:
+If the project uses cascade layers, `public/css/main.css` can control the layer order.
 
 ```css
 @layer reset, tokens, base, layout, components, utilities;
@@ -187,24 +152,18 @@ Example:
 @import url("./tokens/colors.css") layer(tokens);
 @import url("./tokens/variables.css") layer(tokens);
 @import url("./base/elements.css") layer(base);
-@import url("./layout/home.css") layer(layout);
 @import url("./layout/dashboard.css") layer(layout);
 @import url("./layout/forms.css") layer(layout);
 @import url("./layout/public-page.css") layer(layout);
+@import url("./components/buttons.css") layer(components);
 @import url("./components/cards.css") layer(components);
 @import url("./components/nav.css") layer(components);
-@import url("./components/theme-toggle.css") layer(components);
 @import url("./utilities/utilities.css") layer(utilities);
 ```
 
-## Why This Structure Works
+## Related Documentation
 
-This structure is simple enough for the MVP but still organized enough for the project to grow.
-
-It separates:
-
-- Backend logic in `src/`
-- EJS templates in `views/`
-- Static assets in `public/`
-- Uploaded development media in `uploads/`
-- Planning documentation in `docs/`
+- [Express Views](https://github.com/enockola/tapitude/wiki/Express-Views)
+- [API Plan](https://github.com/enockola/tapitude/wiki/Api-Plan)
+- [Media and Storage](https://github.com/enockola/tapitude/wiki/Media-and-Storage)
+- [Deployment Plan](https://github.com/enockola/tapitude/wiki/Deployment-Plan)
