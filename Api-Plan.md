@@ -1,25 +1,28 @@
 # API Plan
 
-This is the starter API plan for the Tapitude Creator Hub based on the current project scope and sponsor feedback.
+## Purpose of This Page
 
-## Project API Scope
+This page provides a concise route map for the Tapitude Creator Hub MVP.
 
-The Tapitude Creator Hub API will support three main user groups:
+Detailed business rules are documented in related pages:
 
-1. **Admins**
-   Admins manage creator accounts, creator posts, and basic MVP analytics.
+- [Authentication and Roles](auth-and-roles.md)
+- [Content Strategy](content-strategy.md)
+- [Media and Storage](media-and-storage.md)
+- [Database Schema](database-schema.md)
 
-2. **Creators**
-   Creators log in to manage their profile, create posts, upload media, and schedule posts.
+## Route Summary
 
-3. **Public Consumers**
-   Public consumers do not need accounts. They scan a Tapitude NFC chip and view a creator’s public page.
+| Area | Routes |
+| --- | --- |
+| Auth | Login, logout, current user |
+| Admin | Creator account management, creator post management, analytics |
+| Creator | Dashboard, profile, post management |
+| Media | Development upload serving |
+| Public | Creator public page and individual public post page |
+| Health | Server health check |
 
-Public creator signup is **out of scope** for this MVP. Creator accounts will be created manually by admins.
-
----
-
-# Auth Routes
+## Auth Routes
 
 ```txt
 POST /api/auth/login
@@ -27,20 +30,9 @@ POST /api/auth/logout
 GET  /api/auth/me
 ```
 
-## Purpose
+Used for admin and creator authentication.
 
-These routes handle login, logout, and checking the currently logged-in user.
-
-## Notes
-
-* Admins and creators both use the login route.
-* The system should check the user’s role after login.
-* Admin-only routes should only be available to users with the `admin` role.
-* Creator-only routes should only be available to logged-in creators.
-
----
-
-# Admin Routes
+## Admin Account Routes
 
 ```txt
 GET    /api/admin/users
@@ -50,83 +42,39 @@ PATCH  /api/admin/users/:id
 DELETE /api/admin/users/:id
 ```
 
-## Purpose
+Used by admins to create, view, update, disable, and delete creator accounts.
 
-These routes allow admins to manage creator accounts.
+Public creator signup is out of scope, so `POST /api/admin/users` is the main account creation route.
 
-## Admin User Actions
-
-Admins should be able to:
-
-* View all creator accounts
-* Create creator accounts manually
-* View one creator account
-* Update creator account information
-* Disable creator accounts
-* Delete creator accounts
-
-## Notes
-
-* Public creator signup is out of scope.
-* Creators will not create their own accounts.
-* Tapitude will work directly with creators and manually set up their accounts through the admin dashboard.
-
----
-
-# Admin Creator/Post Management Routes
+## Admin Creator/Post Management Routes
 
 ```txt
 GET    /api/admin/creators/:creatorId/posts
 DELETE /api/admin/creators/:creatorId/posts/:postId
 ```
 
-## Purpose
+Used by admins to select a creator, view that creator's active posts, and delete posts.
 
-These routes allow admins to select a creator, view that creator’s active posts, and delete posts when needed.
+When an admin deletes a post, the associated media should also be deleted. See [Media and Storage](media-and-storage.md).
 
-## Admin Post Actions
-
-Admins should be able to:
-
-* Select a creator
-* View up to 25 active posts for that creator
-* Delete any of that creator’s active posts
-
-## Notes
-
-* When an admin deletes a creator post, the post should be removed from the database.
-* Any uploaded media connected to the deleted post should also be removed from storage.
-
----
-
-# Admin Analytics Route
+## Admin Analytics Route
 
 ```txt
 GET /api/admin/analytics
 ```
 
-## Purpose
+Used to return basic MVP analytics.
 
-This route provides basic analytics for the MVP version of the admin dashboard.
+Possible analytics include:
 
-## Possible MVP Analytics
+- Total creator accounts
+- Active creator accounts
+- Active posts
+- Scheduled posts
+- Uploaded media items
+- Basic page/post view counts, if implemented
 
-Basic analytics may include:
-
-* Total number of creator accounts
-* Total number of active creators
-* Total number of active posts
-* Total number of scheduled posts
-* Total number of uploaded media items
-* Basic page/post view counts, if tracking is implemented
-
-## Notes
-
-Advanced analytics are out of scope for the MVP unless specifically requested later.
-
----
-
-# Creator Routes
+## Creator Dashboard and Profile Routes
 
 ```txt
 GET   /api/creator/dashboard
@@ -134,30 +82,16 @@ GET   /api/creator/profile
 PATCH /api/creator/profile
 ```
 
-## Purpose
+Used by creators to view dashboard data and manage their own profile/page information.
 
-These routes allow logged-in creators to view dashboard information and manage their profile/page details.
+The creator dashboard should include active and scheduled post counts:
 
-## Creator Dashboard Should Include
+```txt
+Active posts: 18/25
+Scheduled posts: 4/25
+```
 
-The creator dashboard should show:
-
-* Creator profile/page information
-* Active post count, such as `18/25 active posts`
-* Scheduled post count, such as `4/25 scheduled posts`
-* Recent active posts
-* Queued/scheduled posts
-* A support email link to `support@tapitude.com`
-
-## Notes
-
-* Creator routes should be protected.
-* Creators should only be able to access and update their own information.
-* Support will be handled through email, not through an in-app ticket system.
-
----
-
-# Content Post Routes
+## Creator Content Post Routes
 
 ```txt
 GET    /api/content-posts
@@ -167,20 +101,11 @@ PATCH  /api/content-posts/:id
 DELETE /api/content-posts/:id
 ```
 
-## Purpose
+Used by creators to create, view, update, and delete their own posts.
 
-These routes allow creators to create, view, update, and delete their content posts.
+The `POST` and `PATCH` routes should support media uploads.
 
-## Notes
-
-* These routes should be protected.
-* Creators should only be able to manage their own posts.
-* The `POST` and `PATCH` routes should support media uploads.
-* When a post is deleted, its associated uploaded media should also be deleted from storage.
-
----
-
-# Content Actions
+## Content Action Routes
 
 ```txt
 PATCH /api/content-posts/:id/publish
@@ -188,151 +113,86 @@ PATCH /api/content-posts/:id/schedule
 PATCH /api/content-posts/:id/unpublish
 ```
 
-## Purpose
+Used to change a post's status.
 
-These routes allow creators to change the status of a post.
+Notes:
 
-## Possible Post Statuses
+- Publishing should enforce the 25 active post limit.
+- Scheduling should enforce the 25 scheduled post limit.
+- A scheduled post should not appear publicly until its scheduled publish date and time.
+- If `unpublish` is used, the team should decide whether it changes the post to `scheduled`, `disabled`, or another future status.
 
-```txt
-active
-scheduled
-```
-
-Optional statuses, if needed later:
-
-```txt
-disabled
-deleted
-```
-
-## Notes
-
-* A scheduled post should not appear on the public page until its scheduled publish date and time.
-* When a scheduled post becomes active, the system should check the creator’s active post count.
-* If the creator already has 25 active posts, the oldest active post and its associated media should be deleted before or when the new post becomes active.
-
----
-
-# Media Routes
+## Media Route
 
 ```txt
 GET /uploads/:filename
 ```
 
-## Purpose
+Used during development to serve uploaded media locally.
 
-For development, uploaded media can be served from a local uploads route.
+For production, media should be served from a cloud storage URL or sponsor-approved storage provider.
 
-## Notes
+## Public Consumer Routes
 
-* For production, local uploads may be replaced by cloud storage URLs.
-* Media should be connected to the post that uploaded it.
-* When a post is permanently deleted, its associated uploaded media should also be deleted from storage.
+Public consumers do not need accounts.
 
----
+```txt
+GET /c/:creatorSlug
+GET /p/:postSlug
+```
 
-# Public Consumer Routes
-
-Consumers do not need accounts.
-
-## Public Creator Page
+### Public Creator Page
 
 ```txt
 GET /c/:creatorSlug
 ```
 
-## Purpose
+Shows the creator's public Tapitude page with the latest 25 active posts.
 
-This route shows the creator’s public Tapitude page.
-
-## Query Behavior
-
-Find posts where:
+Recommended query behavior:
 
 ```txt
 creatorId = selected creator
 status = active
+sort by publishedAt descending
+limit 25
 ```
 
-Sort by:
-
-```txt
-publishedAt descending
-```
-
-Limit:
-
-```txt
-25
-```
-
-## Notes
-
-* This route should show the latest 25 active posts from the selected creator.
-* Scheduled posts should not appear publicly until their scheduled publish date and time.
-* Deleted posts should not appear publicly.
-
----
-
-# Individual Public Post Route
+### Individual Public Post
 
 ```txt
 GET /p/:postSlug
 ```
 
-## Purpose
+Shows one active public post by slug.
 
-This route shows one active public post by slug.
+Scheduled, disabled, or deleted posts should not be publicly accessible.
 
-## Notes
-
-* The post must belong to a valid creator.
-* The post must have `status = active`.
-* Scheduled, disabled, or deleted posts should not be publicly accessible.
-
----
-
-# Health Check Route
+## Health Check Route
 
 ```txt
 GET /api/health
 ```
 
-## Purpose
+Used to verify that the server/API is running.
 
-This route confirms that the API/server is running.
+## API Business Rules
 
----
+The API should enforce these rules:
 
-# Business Rules
+- Admin-only routes require the `admin` role.
+- Creator-only routes require the `creator` role.
+- Creators can only manage their own profile, posts, and media.
+- Public consumers do not need accounts.
+- Each creator can have up to 25 active posts.
+- Each creator can have up to 25 scheduled posts.
+- The public creator page returns the latest 25 active posts.
+- When a 26th active post is published, the oldest active post and its media are permanently deleted.
 
-The API should follow these business rules:
+## Related Documentation
 
-* Public creator signup is out of scope.
-* Creator accounts are created manually by admins.
-* Consumers do not need accounts.
-* Each creator can have up to 25 active posts.
-* Each creator can have up to 25 scheduled posts.
-* The public creator page shows the latest 25 active posts.
-* Scheduled posts are not public until their scheduled publish date and time.
-* When a new post becomes active and the creator already has 25 active posts, the system deletes the oldest active post and its associated media.
-* Admins can create, disable, and delete creator accounts.
-* Admins can select a creator, view their active posts, and delete posts.
-* Basic analytics should be included for the MVP.
-* Support is handled through an email link to `support@tapitude.com`, not through an in-app ticket system.
-
----
-
-# Out of Scope for MVP
-
-The following items are out of scope for this MVP:
-
-* Public creator signup
-* Creator application or approval pages
-* Public user accounts
-* In-app ticket/support system
-* In-app messaging between Tapitude and creators
-* Shopping pages for followers
-* Wristband design or purchase flow
-* Advanced analytics
+- [Authentication and Roles](auth-and-roles.md)
+- [Content Strategy](content-strategy.md)
+- [Media and Storage](media-and-storage.md)
+- [Database Schema](database-schema.md)
+- [Express Views](express-views.md)
