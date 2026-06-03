@@ -1,118 +1,102 @@
 # Project Plan
 
+## Purpose of This Page
+
+This page defines the current Tapitude Creator Hub MVP scope, priorities, and boundaries. Update this page first when sponsors change the overall project direction.
+
 ## Project Summary
 
-Tapitude Creator Hub is a dashboard where content creators can manage posts that will eventually be viewed by consumers through NFC-connected public URLs.
+Tapitude Creator Hub is a dashboard where approved content creators can manage posts that appear on public Tapitude pages. Public consumers access those pages through URLs connected to Tapitude NFC chips.
 
-The current scope is focused on:
+The NFC chip implementation itself is not the main focus of this MVP. The current focus is building the creator/admin platform that manages content and prepares the public page experience.
 
+## Current MVP Scope
+
+The MVP includes:
+
+- Admin login
+- Admin-created creator accounts
+- Creator login
 - Creator dashboard
-- Admin dashboard
-- Backend API
-- MongoDB database
-- Media upload support
-- Public consumer view
-- Documentation
-- Deployment/scalability planning
+- Creator profile/page management
+- Content post creation and editing
+- Media uploads for posts
+- Scheduled posts
+- Public creator page showing the latest 25 active posts
+- Individual public post pages
+- Basic admin analytics
+- MongoDB database structure
+- Local development media storage
+- Production storage planning
+- Technical documentation for future developers
 
-The NFC chip implementation is not the main focus yet. The main focus is making sure creator content can be created, stored, customized, published, and displayed through public URLs.
+## Current Sponsor Direction
+
+- Tapitude will work directly with creators by invitation.
+- Creators will not create their own accounts through a public signup form.
+- Admins will manually create creator accounts.
+- Admins need to create, disable, and delete creator accounts.
+- Admins need to select a creator, view the creator's active posts, and delete posts when needed.
+- The public creator page should show the latest 25 active posts.
+- Creators may have up to 25 scheduled posts queued for future publishing.
+- When a 26th active post is published, the oldest active post and its related media should be permanently deleted.
+- Support should be handled through email at `support@tapitude.com`.
+
+## User Groups
+
+### Admins
+
+Admins manage creator accounts, creator posts, and basic analytics.
+
+### Creators
+
+Creators log in to manage their profile/page information, create posts, upload media, publish posts, and schedule future posts.
+
+### Public Consumers
+
+Public consumers do not need accounts. They scan an NFC chip or open a public URL to view a creator's public Tapitude page.
 
 ## Recommended Stack
 
-- **Backend:** Node.js + Express.js
-- **Database:** MongoDB
+- **Backend:** Node.js and Express.js
 - **Frontend:** EJS views, CSS, and client-side JavaScript
+- **Database:** MongoDB
 - **API style:** REST-style endpoints
-- **Authentication:** Session or cookie-based login for dashboard users
-- **Media uploads:** Local uploads for development, cloud storage recommended for production
+- **Authentication:** Session or cookie-based dashboard login
+- **Media uploads:** Local uploads for development; cloud storage recommended for production
 
+## Out of Scope for MVP
 
-Since the project is using Express, the HTML pages should be handled as EJS templates inside a `views/` folder.
+The following items are not part of the current MVP:
 
-The CSS, JavaScript, images, and icons should stay in `public/` because those are static assets served directly to the browser.
-
-Recommended approach:
-
-- Use `views/` for `.ejs` templates
-- Use `views/partials/` for reusable page pieces
-- Use `views/errors/` for error pages
-- Use `public/css/` for CSS files
-- Use `public/js/` for browser JavaScript
-- Use `public/assets/` for images and icons
-
-## Main Features Needed
-
-### Admin Features
-
-- Admin login
-- Create creator accounts
-- View creator accounts
-- Edit creator account status
-- Possibly view creator content for support/moderation
-
-### Creator Features
-
-- Creator login
-- View dashboard
-- Create content posts
-- Edit content posts
-- Upload media for posts
-- Schedule content for later
-- Publish content right away
-- Preview public post/page
-- Customize page theme
-
-### Public Consumer Features
-
-- View a creator's public content page
-- View the latest 10 published posts from that creator
-- View individual public posts
-- No login required
-- Access content through a public URL connected to an NFC chip
-
-Example public creator history route:
-
-```txt
-/c/:creatorSlug
-```
-
-Example individual post route:
-
-```txt
-/p/:postSlug
-```
-
-## Media Upload Direction
-
-Tapitude now supports media uploads for creator posts.
-
-For development, media can be stored in a local `uploads/` folder. Uploaded files should not be committed to GitHub.
-
-For production, the team should plan for a dedicated storage service such as Cloudinary, AWS S3, Google Cloud Storage, Azure Blob Storage, or another sponsor-approved storage provider.
-
-## MVP Scope
-
-The MVP should stay focused:
-
-- Admin can create creator accounts
-- Creator can log in
-- Creator can create/edit content posts
-- Creator can upload media for posts
-- Creator can schedule or publish content
-- Public creator page displays the latest 10 published posts
-- Individual public post pages display post details and media
-- MongoDB stores users, creator profiles, content posts, media metadata, and theme settings
-
-## Future Improvements
-
-- Analytics
-- Password reset
-- Email invitations
-- Team accounts
-- More advanced themes
-- Version history
-- Archive status
+- Public creator signup
+- Creator application or approval pages
+- Public user accounts
+- In-app ticket/support system
+- In-app messaging between Tapitude and creators
+- Shopping pages for followers
+- Wristband design or purchase flow
+- Full ecommerce flow
+- Advanced analytics dashboards
 - Full Swagger/OpenAPI documentation
-- Draft-saving/autosave if creators request it later
-- Cloud media storage integration
-- Media optimization/transcoding
+- Advanced media processing/transcoding
+
+## MVP Build Priorities
+
+1. Finalize data model and post lifecycle rules.
+2. Build authentication and role protection.
+3. Build admin creator-account management.
+4. Build creator dashboard and profile editing.
+5. Build content post CRUD with media upload support.
+6. Add publish/schedule logic and post limit enforcement.
+7. Build public creator page and individual public post pages.
+8. Add basic admin analytics.
+9. Prepare deployment and storage plan.
+
+## Related Documentation
+
+- [Authentication and Roles](https://github.com/enockola/tapitude/wiki/Authentication-and-Roles)
+- [Content Strategy](https://github.com/enockola/tapitude/wiki/Content-Strategy)
+- [Media and Storage](https://github.com/enockola/tapitude/wiki/Media-and-Storage)
+- [API Plan](https://github.com/enockola/tapitude/wiki/Api-Plan)
+- [Database Schema](database-schema.md)
