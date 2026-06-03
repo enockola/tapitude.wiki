@@ -1,163 +1,171 @@
 # Content Strategy
 
-## Main Clarification
+## Purpose of This Page
 
-Tapitude supports creator content posts with media uploads.
+This page is the source of truth for Tapitude content rules, post limits, scheduling behavior, and public display behavior.
 
-Creators can create posts that include:
+## Content Model Summary
+
+Creators create content posts that can include:
 
 - Title
-- Body/description text
+- Body or description text
 - Uploaded media
-- Button/link text
+- Button text
 - External link
-- Theme/layout settings
-- Publishing status
+- Status
 - Scheduled publish time
+- Published date/time
+- Public slug
 
-Consumers can view the latest 10 published posts from a creator.
+Media-specific details are documented in [Media and Storage](media-and-storage.md).
 
-## What Tapitude Stores
+## Post Statuses
 
-Tapitude stores structured content in MongoDB, such as:
-
-```txt
-title
-body
-buttonText
-externalLink
-theme settings
-layout settings
-status
-scheduledFor
-publishedAt
-slug
-creatorId
-media metadata
-```
-
-Tapitude also stores media metadata, such as:
+Recommended MVP post statuses:
 
 ```txt
-fileName
-originalName
-fileType
-mimeType
-sizeBytes
-fileUrl
-storageProvider
-contentPostId
-creatorId
+active
+scheduled
 ```
 
-## Uploaded Media
+### Active
 
-Creators can upload media for their posts.
+An active post is visible on the creator's public Tapitude page.
 
-Possible MVP upload types:
+### Scheduled
+
+A scheduled post is queued to become active at a future date and time. Scheduled posts are not visible publicly until they become active.
+
+Optional future statuses, if needed later:
 
 ```txt
-images
-videos
-documents
+draft
+disabled
 ```
 
-The team should confirm exact upload limits with the sponsors.
+## Post Limits
 
-Examples of limits to decide:
+Each creator can have:
+
+- Up to **25 active posts**
+- Up to **25 scheduled posts**
+
+These limits should be enforced by the backend, not only by the UI.
+
+## Public Creator Page Rule
+
+The public creator page should show the latest **25 active posts** for the selected creator.
+
+Recommended route:
 
 ```txt
-maximum file size
-allowed file types
-number of files per post
-image/video/document support
-whether PDFs are allowed
-whether videos are allowed in MVP
+GET /c/:creatorSlug
 ```
 
-## Public Creator Content History
-
-Consumers should be able to view a creator's latest 10 published posts.
-
-Recommended public creator URL:
+Recommended query behavior:
 
 ```txt
-/c/:creatorSlug
+creatorId = selected creator
+status = active
+sort by publishedAt descending
+limit 25
 ```
 
-The public page should show:
+Scheduled posts, disabled posts, and deleted posts should not appear publicly.
 
-- Creator name/brand
-- Latest 10 published posts
-- Media preview when available
-- Post title
-- Short description/body preview
-- Link to view an individual post
+## Individual Public Post Rule
 
-## Individual Public Post
+The individual public post page should show one active public post.
 
-Recommended individual post URL:
+Recommended route:
 
 ```txt
-/p/:postSlug
+GET /p/:postSlug
 ```
 
-The individual post page should show:
+A post should be public only when:
 
-- Post title
-- Full body text
-- Uploaded media
-- Button/link if provided
-- Creator branding/theme
+- The post exists
+- The post has `status = active`
+- The creator account is active
+- The creator public page is active
 
-## Example Flow
+## Active Post Retention Rule
+
+When a creator publishes a new post and already has 25 active posts, the system should permanently delete the oldest active post and its associated media.
+
+This keeps only the latest 25 active posts available for the creator.
+
+Recommended publish behavior:
+
+1. Check the creator's current active post count.
+2. If the creator has fewer than 25 active posts, publish the new post.
+3. If the creator already has 25 active posts, find the oldest active post by `publishedAt`.
+4. Delete the oldest active post from the database.
+5. Delete the oldest active post's associated media from storage.
+6. Publish the new post as active.
+
+## Scheduled Post Rule
+
+Creators can have up to 25 scheduled posts queued for future publishing.
+
+When a creator tries to schedule a new post:
+
+1. Check the creator's scheduled post count.
+2. If the creator has fewer than 25 scheduled posts, allow the post to be scheduled.
+3. If the creator already has 25 scheduled posts, reject the request and show a clear error message.
+
+When a scheduled post reaches its scheduled date/time:
+
+1. The system should convert it from `scheduled` to `active`.
+2. The system should set `publishedAt`.
+3. The system should enforce the 25 active post limit.
+4. If needed, the system should permanently delete the oldest active post and its media.
+
+## Creator Dashboard Content Counts
+
+The creator dashboard should show clear post counts:
+
+```txt
+Active posts: 18/25
+Scheduled posts: 4/25
+```
+
+This helps creators understand how much content they can still publish or queue.
+
+## Example User Flow
 
 1. Admin creates a creator account.
 2. Creator logs into Tapitude.
-3. Creator creates a post.
-4. Creator enters a title, body text, and optional button/link.
-5. Creator uploads media if needed.
-6. Creator chooses a theme or colors.
-7. Creator publishes the post or schedules it for later.
-8. Tapitude stores the post in MongoDB.
-9. Tapitude stores media metadata in MongoDB.
-10. The uploaded media is stored in the selected storage location.
-11. The NFC chip points to the creator's public page.
-12. Consumer scans the NFC chip.
-13. Consumer sees the creator's latest 10 published posts.
+3. Creator creates a post with title, body, link, and media.
+4. Creator publishes the post immediately or schedules it for later.
+5. Tapitude stores the post and media metadata.
+6. The public creator page displays up to 25 active posts.
+7. If a 26th active post is published, the oldest active post and media are deleted.
 
-## Recommended MVP Content Fields
+## Content Fields
+
+Recommended MVP post fields:
 
 ```txt
+_id
+creatorId
 title
+slug
 body
 buttonText
 externalLink
-themeId
 status
 scheduledFor
 publishedAt
-slug
-creatorId
-```
-
-## Recommended Media Fields
-
-```txt
-creatorId
-contentPostId
-fileName
-originalName
-fileType
-mimeType
-sizeBytes
-fileUrl
-storageProvider
 createdAt
+updatedAt
 ```
 
-## Important Design Decision
+## Related Documentation
 
-Use the phrase "create content posts" instead of only "create content pages."
-
-This better matches the updated sponsor direction because creators will create multiple posts, and consumers can see a history of the latest 10 posts.
+- [Media and Storage](media-and-storage.md)
+- [API Plan](api-plan.md)
+- [Database Schema](database-schema.md)
+- [Express Views](express-views.md)
