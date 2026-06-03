@@ -107,6 +107,6 @@ erDiagram
 
 ## Related Documentation
 
-- [Database Schema](database-schema.md)
-- [Content Strategy](content-strategy.md)
-- [Media and Storage](media-and-storage.md)
+- [Database Schema](https://github.com/enockola/tapitude/wiki/Database-Schema)
+- [Content Strategy](https://github.com/enockola/tapitude/wiki/Content-Strategy)
+- [Media and Storage](https://github.com/enockola/tapitude/wiki/Media-and-Storage)
