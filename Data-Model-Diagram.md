@@ -1,12 +1,19 @@
+# Data Model Diagram
+
+## Purpose of This Page
+
+This page provides a visual overview of the recommended MongoDB collection relationships for the Tapitude Creator Hub MVP.
+
+This is not a strict relational ERD. It is a MongoDB collection relationship diagram that shows how documents reference each other.
 
 ```mermaid
 erDiagram
     USERS ||--o| CREATOR_PROFILES : "has profile"
-    USERS ||--o{ CONTENT_POSTS : "creates"
-    USERS ||--o{ THEMES : "owns"
+    USERS ||--o{ CONTENT_POSTS : "creator owns"
+    CONTENT_POSTS ||--o| MEDIA_ASSETS : "has media"
+    USERS ||--o{ ANALYTICS_EVENTS : "receives events"
+    CONTENT_POSTS ||--o{ ANALYTICS_EVENTS : "receives events"
     USERS ||--o{ AUDIT_LOGS : "performs actions"
-    CONTENT_POSTS ||--o{ MEDIA_ASSETS : "has media"
-    THEMES ||--o{ CONTENT_POSTS : "styles"
 
     USERS {
         ObjectId _id
@@ -15,6 +22,8 @@ erDiagram
         string passwordHash
         string role
         string status
+        ObjectId createdByAdminId
+        Date lastLoginAt
         Date createdAt
         Date updatedAt
     }
@@ -24,9 +33,12 @@ erDiagram
         ObjectId userId
         string displayName
         string creatorSlug
+        string brandName
         string bio
         string profileImageUrl
-        string brandName
+        string supportEmail
+        string publicPageStatus
+        object themeSettings
         Date createdAt
         Date updatedAt
     }
@@ -34,7 +46,6 @@ erDiagram
     CONTENT_POSTS {
         ObjectId _id
         ObjectId creatorId
-        ObjectId themeId
         string title
         string slug
         string body
@@ -58,20 +69,20 @@ erDiagram
         number sizeBytes
         string fileUrl
         string storageProvider
+        string storageKey
         Date createdAt
     }
 
-    THEMES {
+    ANALYTICS_EVENTS {
         ObjectId _id
         ObjectId creatorId
-        string name
-        string fontFamily
-        string primaryColor
-        string backgroundColor
-        string buttonColor
-        string layout
+        ObjectId contentPostId
+        string eventType
+        string route
+        string referrer
+        string userAgent
+        string ipHash
         Date createdAt
-        Date updatedAt
     }
 
     AUDIT_LOGS {
@@ -85,4 +96,17 @@ erDiagram
     }
 ```
 
-This is not a strict relational ERD. It is a MongoDB collection relationship diagram that shows how documents reference each other.
+## Notes
+
+- `users` stores both admin and creator accounts.
+- `creator_profiles` stores public creator page information.
+- `content_posts` stores active and scheduled posts.
+- `media_assets` stores metadata for uploaded files.
+- `analytics_events` supports basic MVP analytics if implemented.
+- `audit_logs` records important admin and system actions.
+
+## Related Documentation
+
+- [Database Schema](database-schema.md)
+- [Content Strategy](content-strategy.md)
+- [Media and Storage](media-and-storage.md)
