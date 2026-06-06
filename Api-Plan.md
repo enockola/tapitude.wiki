@@ -1,4 +1,3 @@
-# API Plan
 A concise route map for the Tapitude Creator Hub. Detailed business rules are documented in related pages:
 
 - [Authentication and Roles](https://github.com/enockola/tapitude/wiki/Authentication-and-Roles)
@@ -6,26 +5,25 @@ A concise route map for the Tapitude Creator Hub. Detailed business rules are do
 - [Media and Storage](https://github.com/enockola/tapitude/wiki/Media-and-Storage)
 - [Database Schema](https://github.com/enockola/tapitude/wiki/Database-Schema)
 
-## Route Summary
+# Routes
 
-| Area | Routes |
+| Area | Purpose |
 | --- | --- |
-| Auth | Login, logout, current user |
+| Auth | For authentication, login and logout |
 | Admin | Creator account management, creator post management, analytics |
 | Creator | Dashboard, profile, post management |
 | Media | Development upload serving |
 | Public | Creator public page and individual public post page |
 | Health | Server health check |
 
-## Auth Routes
+## Auth
+/api/auth
 
 ```txt
-POST /api/auth/login
-POST /api/auth/logout
-GET  /api/auth/me
+GET /login
+POST /login
+POST /logout
 ```
-
-Used for admin and creator authentication.
 
 ## Admin Account Routes
 
