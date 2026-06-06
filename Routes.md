@@ -1,7 +1,8 @@
 A concise route map for the Tapitude Creator Hub.
 
-# Routes
+In the codebase root routes are written directly in `/src/server.ts`, Sub-routes are in `src/routes` and `src/controllers`
 
+# Routes
 | Area | Purpose |
 | --- | --- |
 | Auth | For authentication, login and logout |
@@ -12,7 +13,7 @@ A concise route map for the Tapitude Creator Hub.
 | Health | Server health check |
 
 ## Auth
-/api/auth
+/auth
 
 ```txt
 GET /login
@@ -24,40 +25,39 @@ POST /logout
 /admin
 
 ```txt
-GET    /api/admin/users
-POST   /api/admin/users
-GET    /api/admin/users/:id
-PATCH  /api/admin/users/:id
-DELETE /api/admin/users/:id
-GET    /api/admin/creators/:creatorId/posts
-DELETE /api/admin/creators/:creatorId/posts/:postId
+GET    /users
+POST   /users
+GET    /users/:id
+PATCH  /users/:id
+DELETE /users/:id
+GET    /creators/:creatorId/posts
+DELETE /creators/:creatorId/posts/:postId
 ```
 
 ## Creator
+/creator
 
 ```txt
-GET   /api/creator/dashboard
-GET   /api/creator/profile
-PATCH /api/creator/profile
+GET /dashboard
+GET /content
+GET /profile
+```
+
+## Content Hub
+/content-pages
+
+```txt
+GET /c/:creatorSlug
 ```
 
 ## Media (tbd)
-
 ```txt
 GET /uploads/:filename
 GET /c/:creatorSlug
 GET /p/:postSlug
 ```
 
-### Content Hub
-
-```txt
-GET /c/:creatorSlug
-```
-
-
 ## Health Check (tbd)
-
 ```txt
 GET /api/health
 ```
