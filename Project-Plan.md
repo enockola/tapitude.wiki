@@ -1,12 +1,11 @@
-# Project Plan
 This page defines the current Tapitude Creator Hub MVP scope, priorities, and boundaries. Update this page first when sponsors change the overall project direction.
 
-## Project Summary
+# Project Summary
 Tapitude Creator Hub is a dashboard where approved content creators can manage posts that appear on public Tapitude pages. Public consumers access those pages through URLs connected to Tapitude NFC chips.
 
 The NFC chip implementation itself is not the main focus of this MVP. The current focus is building the creator/admin platform that manages content and prepares the public page experience.
 
-## Current Scope
+# Current Scope
 - Admin Dashboard
   - Admin login
   - Admin-created creator accounts
@@ -21,34 +20,6 @@ The NFC chip implementation itself is not the main focus of this MVP. The curren
 - Content Hub
 - MongoDB database
 - Documentation for future developers
-
-## Sponsors
-- Tapitude will work directly with creators by invitation.
-- Creators will not create their own accounts through a public signup form.
-- Admins will manually create creator accounts.
-- Admins need to create, disable, and delete creator accounts.
-- Admins need to select a creator, view the creator's active posts, and delete posts when needed.
-- The public creator page should show the latest 25 active posts.
-- Creators may have up to 25 scheduled posts queued for future publishing.
-- When a 26th active post is published, the oldest active post and its related media should be permanently deleted.
-- Support should be handled through email at `support@tapitude.com`.
-
-# Terms and Definitions
-We use definitions to help reduce ambiguity and prevent misunderstanding.
-* Admin
-  * An admins manage creator accounts, creator posts, and basic analytics.
-* Creator
-  * Creators log in to manage their profile/page information, create posts, upload media, publish posts, and schedule future posts.
-* Viewer (Public Consumers)
-  * Viewers do not need accounts. They scan an NFC chip or open a public URL to view a creator's public Tapitude page.
-
-## Tech Stack
-
-- **Backend:** Node.js and Express.js with Typescript
-- **Frontend:** EJS views, CSS,JS,HTML
-- **Database:** MongoDB
-- **Authentication:** Session or cookie-based dashboard login
-- **Media uploads:** Media is stored on the server's own filesystem.
 
 ## Out of Scope for MVP
 The following items are not part of the current MVP:
@@ -77,8 +48,35 @@ The following items are not part of the current MVP:
 9. Prepare deployment and storage plan.
 
 
-***
+# Sponsors
+- Tapitude will work directly with creators by invitation.
+- Creators will not create their own accounts through a public signup form.
+- Admins will manually create creator accounts.
+- Admins need to create, disable, and delete creator accounts.
+- Admins need to select a creator, view the creator's active posts, and delete posts when needed.
+- The public creator page should show the latest 25 active posts.
+- Creators may have up to 25 scheduled posts queued for future publishing.
+- When a 26th active post is published, the oldest active post and its related media should be permanently deleted.
+- Support should be handled through email at `support@tapitude.com`.
 
+# Terms and Definitions
+We use definitions to help reduce ambiguity and prevent misunderstanding.
+* Admin
+  * An admins manage creator accounts, creator posts, and basic analytics.
+* Creator
+  * Creators log in to manage their profile/page information, create posts, upload media, publish posts, and schedule future posts.
+* Viewer (Public Consumers)
+  * Viewers do not need accounts. They scan an NFC chip or open a public URL to view a creator's public Tapitude page.
+
+# Tech Stack
+
+- **Backend:** Node.js and Express.js with Typescript
+- **Frontend:** EJS views, CSS,JS,HTML
+- **Database:** MongoDB
+- **Authentication:** Session or cookie-based dashboard login
+- **Media uploads:** Media is stored on the server's own filesystem.
+
+***
 
 ## Related Documentation
 
