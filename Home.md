@@ -1,5 +1,5 @@
 # Welcome to the tapitude wiki!
-This Wiki documents the Tapitude Creator Hub MVP. It is organized so each major topic has one source of truth and can be updated without rewriting every page.
+This Wiki documents the Tapitude Creator Hub MVP. It is organized so each major topic has one source of truth.
 
 # Site map
 ```mermaid
@@ -21,10 +21,10 @@ graph TD
 
 ```
 
-## Code Documentation
+# Code Documentation
 Code documentation can be found in the code itself through docstrings.
 
-## Documentation Map
+# Documentation Map
 | Page | Use this page for |
 | --- | --- |
 | [Project Plan](https://github.com/enockola/tapitude/wiki/Project-Plan) | **MVP scope, out-of-scope items, priorities, and current direction** |
