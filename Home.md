@@ -25,6 +25,9 @@ graph TD
 
 This Wiki documents the Tapitude Creator Hub MVP. It is organized so each major topic has one source of truth and can be updated without rewriting every page.
 
+## Code Documentation
+Code documentation can be found in the code itself through docstrings.
+
 ## MVP Summary
 
 Tapitude Creator Hub allows approved creators to manage posts that appear on a public Tapitude page connected to an NFC chip.
