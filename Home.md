@@ -38,6 +38,13 @@ Code documentation can be found in the code itself through docstrings.
 | [Directory Structure](https://github.com/enockola/tapitude/wiki/Directory-Structure) | Recommended project file/folder structure |
 | [Deployment Plan](https://github.com/enockola/tapitude/wiki/Deployment-Plan) | Environment variables, deployment checklist, and production notes |
 
+***
+
+# Documentation Rules
+* Avoid repeating long explanations across multiple pages. Instead, keep each page focused and link to related pages when needed.
+* Keep explanations concise if possible. Do not include any AI generated documentation unless it has been thouroughly reviewed. Please ensure AI generated documentation that is added isn't wordy or redundant.
+
+
 ## How to Update This Wiki
 
 When sponsors give new direction, update the page that owns that topic first.
@@ -53,9 +60,3 @@ When sponsors give new direction, update the page that owns that topic first.
 | Page layout or EJS screens | [Express Views](https://github.com/enockola/tapitude/wiki/Express-Views) |
 | Project folders or file placement | [Directory Structure](https://github.com/enockola/tapitude/wiki/Directory-Structure) |
 | Hosting, environment variables, or production setup | [Deployment Plan](https://github.com/enockola/tapitude/wiki/Deployment-Plan) |
-
-***
-
-## Documentation Rules
-* Avoid repeating long explanations across multiple pages. Instead, keep each page focused and link to related pages when needed.
-* Keep explanations concise if possible. Do not include any AI generated documentation unless it has been thouroughly reviewed. Please ensure AI generated documentation that is added isn't wordy or redundant.
