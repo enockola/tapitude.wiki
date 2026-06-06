@@ -1,9 +1,4 @@
-A concise route map for the Tapitude Creator Hub. Detailed business rules are documented in related pages:
-
-- [Authentication and Roles](https://github.com/enockola/tapitude/wiki/Authentication-and-Roles)
-- [Content Strategy](https://github.com/enockola/tapitude/wiki/Content-Strategy)
-- [Media and Storage](https://github.com/enockola/tapitude/wiki/Media-and-Storage)
-- [Database Schema](https://github.com/enockola/tapitude/wiki/Database-Schema)
+A concise route map for the Tapitude Creator Hub.
 
 # Routes
 
