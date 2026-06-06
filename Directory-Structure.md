@@ -1,12 +1,8 @@
-# Directory Structure
-
-## Purpose of This Page
-
 This page defines the recommended project structure for the Tapitude Creator Hub MVP.
 
 The structure should stay simple enough for the current team to maintain while still separating routes, controllers, services, models, views, and static assets.
 
-## Recommended Structure
+## Filesystem Layout
 
 ```txt
 tapitude-creator-hub/
@@ -107,8 +103,6 @@ tapitude-creator-hub/
 └── tests/
 ```
 
-## Folder Responsibilities
-
 | Folder | Responsibility |
 | --- | --- |
 | `docs/` | Wiki/project documentation |
@@ -125,23 +119,8 @@ tapitude-creator-hub/
 | `uploads/` | Local development media uploads |
 | `tests/` | Future automated tests |
 
-## Important Structure Notes
 
-- Post limit logic should live in a service, not only in the controller.
-- Media deletion logic should live in a media service or utility so it can be reused by creator delete, admin delete, and automatic 26th-post cleanup.
-- Creator ownership checks should be handled by middleware or service logic.
-- Uploaded files should not be committed to GitHub.
-
-## Uploads and GitHub
-
-Recommended `.gitignore` section:
-
-```txt
-uploads/*
-!uploads/.gitkeep
-```
-
-## CSS Layer Plan
+## CSS Plan
 
 If the project uses cascade layers, `public/css/main.css` can control the layer order.
 
@@ -160,6 +139,8 @@ If the project uses cascade layers, `public/css/main.css` can control the layer 
 @import url("./components/nav.css") layer(components);
 @import url("./utilities/utilities.css") layer(utilities);
 ```
+
+***
 
 ## Related Documentation
 
