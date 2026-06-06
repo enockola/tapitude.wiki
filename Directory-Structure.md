@@ -119,6 +119,18 @@ tapitude-creator-hub/
 | `uploads/` | Local development media uploads |
 | `tests/` | Future automated tests |
 
+## Views
+
+- `views/` for `.ejs` templates rendered by Express.
+- views/partials/` for reusable page pieces.
+- `public/` for browser-loaded static files such as CSS, client-side JavaScript, images, and icons.
+  - Use `public/` for files the browser loads directly:
+```txt
+public/
+├── css/
+├── js/
+└── assets/
+```
 
 ## CSS Plan
 
