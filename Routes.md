@@ -2,18 +2,19 @@ A concise route map for the Tapitude Creator Hub.
 
 In the codebase root routes are written directly in `/src/server.ts`, Sub-routes are in `src/routes` and `src/controllers`
 
-# Routes
-| Area | Purpose |
-| --- | --- |
-| Auth | For authentication, login and logout |
-| Admin | Creator account management, creator post management, analytics |
-| Creator | Dashboard, profile, post management |
-| Media | Development upload serving |
-| Public | Creator public page and individual public post page |
-| Health | Server health check |
+
+## Index
+Creator public page and individual public post page
+`/`
+
+```txt
+GET /
+GET /about
+```
 
 ## Auth
-/auth
+For authentication, login and logout
+`/auth`
 
 ```txt
 GET /login
@@ -22,7 +23,8 @@ POST /logout
 ```
 
 ## Admin
-/admin
+Creator account management, creator post management, analytics
+`/admin`
 
 ```txt
 GET    /users
@@ -35,7 +37,8 @@ DELETE /creators/:creatorId/posts/:postId
 ```
 
 ## Creator
-/creator
+Dashboard, profile, post management
+`/creator`
 
 ```txt
 GET /dashboard
@@ -44,13 +47,14 @@ GET /profile
 ```
 
 ## Content Hub
-/content-pages
+`/content-pages`
 
 ```txt
 GET /c/:creatorSlug
 ```
 
 ## Media (tbd)
+Development upload serving
 ```txt
 GET /uploads/:filename
 GET /c/:creatorSlug
@@ -58,6 +62,7 @@ GET /p/:postSlug
 ```
 
 ## Health Check (tbd)
+Server health check
 ```txt
 GET /api/health
 ```
