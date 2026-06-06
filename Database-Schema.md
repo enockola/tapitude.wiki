@@ -1,10 +1,4 @@
-# Database Schema
-
-## Purpose of This Page
-
 This page defines the recommended MongoDB collections, fields, indexes, and data rules for the Tapitude Creator Hub MVP.
-
-## Recommended Collections
 
 MongoDB collections should include:
 
