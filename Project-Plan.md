@@ -59,25 +59,6 @@ The following items are not part of the current MVP:
 - When a 26th active post is published, the oldest active post and its related media should be permanently deleted.
 - Support should be handled through email at `support@tapitude.com`.
 
-# Terms and Definitions
-We use definitions to help reduce ambiguity and prevent misunderstanding.
-* Admin
-  * An admins manage creator accounts, creator posts, and basic analytics.
-* Creator
-  * Creators log in to manage their profile/page information, create posts, upload media, publish posts, and schedule future posts.
-* Viewer (Public Consumers)
-  * Viewers do not need accounts. They scan an NFC chip or open a public URL to view a creator's public Tapitude page.
-* Content Hub
- * The creators public content page. Viewers with NFC chips from a content creator can view the creator's content hub.
-
-# Tech Stack
-
-- **Backend:** Node.js and Express.js with Typescript
-- **Frontend:** EJS views, CSS,JS,HTML
-- **Database:** MongoDB
-- **Authentication:** Session or cookie-based dashboard login
-- **Media uploads:** Media is stored on the server's own filesystem.
-
 ***
 
 ## Related Documentation
