@@ -1,10 +1,5 @@
 # API Plan
-
-## Purpose of This Page
-
-This page provides a concise route map for the Tapitude Creator Hub MVP.
-
-Detailed business rules are documented in related pages:
+A concise route map for the Tapitude Creator Hub. Detailed business rules are documented in related pages:
 
 - [Authentication and Roles](https://github.com/enockola/tapitude/wiki/Authentication-and-Roles)
 - [Content Strategy](https://github.com/enockola/tapitude/wiki/Content-Strategy)
