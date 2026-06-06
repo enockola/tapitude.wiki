@@ -67,6 +67,8 @@ We use definitions to help reduce ambiguity and prevent misunderstanding.
   * Creators log in to manage their profile/page information, create posts, upload media, publish posts, and schedule future posts.
 * Viewer (Public Consumers)
   * Viewers do not need accounts. They scan an NFC chip or open a public URL to view a creator's public Tapitude page.
+* Content Hub
+ * The creators public content page. Viewers with NFC chips from a content creator can view the creator's content hub.
 
 # Tech Stack
 
