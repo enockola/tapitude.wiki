@@ -1,11 +1,6 @@
-# Authentication and Roles
-
-## Purpose of This Page
-
 This page defines user roles, permissions, and access rules for the Tapitude Creator Hub MVP.
 
-## Roles
-
+# Roles
 The MVP should start with two authenticated roles:
 
 ```txt
@@ -96,6 +91,10 @@ The app should include:
 - Role-based middleware
 - Environment variables for secrets
 - Ownership checks so creators can only manage their own content
+
+
+***
+
 
 ## Related Documentation
 
