@@ -1,101 +1,143 @@
-# Deployment Plan (TBD)
+# Deployment Plan
 
-## Purpose of This Page
+This page documents deployment considerations for Tapitude Creator Hub.
 
-This page outlines the deployment considerations for the Tapitude Creator Hub MVP.
+## Current Deployment Status
 
-## Deployment Goals
+The app is structured as a Node.js/Express application with MongoDB. It uses local filesystem uploads during development.
 
-The deployed MVP should support:
+Before production deployment, the team should verify the setup scripts, environment variables, storage plan, and security settings.
 
-- Admin login
-- Creator login
-- Creator account management
-- Creator post management
-- Media uploads
-- Public creator pages
-- Basic analytics
-- Environment-based configuration
-- Safe handling of secrets
+## Required Environment Variables
 
-## Environment Variables
-
-Recommended environment variables:
+The app currently expects environment variables such as:
 
 ```env
 NODE_ENV=production
 PORT=3000
 MONGODB_URI=your_mongodb_connection_string
 SESSION_SECRET=replace_with_secure_secret
-USE_MOCK_DATA=false
-UPLOAD_STORAGE=local
-PUBLIC_BASE_URL=https://your-production-domain.com
-SUPPORT_EMAIL=support@tapitude.com
+CSRF_SECRET=replace_with_secure_secret
 ```
 
-Future cloud storage variables may include:
+`.env.example` should include every required variable. At minimum, add `CSRF_SECRET` because `src/middleware/security.ts` requires it.
 
-```env
-CLOUD_STORAGE_PROVIDER=cloudinary
-CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_API_KEY=
-CLOUDINARY_API_SECRET=
+## Startup Script Note
+
+The repository currently contains:
+
+```txt
+src/server.ts
 ```
 
-or another sponsor-approved provider.
+Check `package.json` before deployment. If scripts still point to `src/server.js`, update them to `src/server.ts`.
+
+Recommended scripts:
+
+```json
+"dev": "npx tsx --watch src/server.ts",
+"start": "npx tsx src/server.ts"
+```
 
 ## Database
 
-MongoDB should be used for production data.
+Production should use MongoDB with credentials stored outside the repository.
 
-Before deployment, confirm:
+Before deployment:
 
-- MongoDB connection string is stored as an environment variable.
-- Database credentials are not committed to GitHub.
-- Required indexes are created.
-- Mock mode is disabled in production.
+- Confirm `MONGODB_URI` is set.
+- Confirm the database user has only the permissions needed.
+- Confirm indexes exist for common lookups.
+- Confirm session storage works with `connect-mongo`.
+- Confirm backup/restore expectations with sponsors.
+
+## Sessions and Cookies
+
+The app uses:
+
+- `express-session`
+- `connect-mongo`
+- Cookie name `tapitude.sid`
+
+Production settings should include:
+
+- `NODE_ENV=production`
+- Secure session secret.
+- HTTPS.
+- Secure cookies.
+- Correct proxy settings if running behind a proxy.
+
+## CSRF Protection
+
+The app uses a session-bound CSRF token.
+
+Before deployment:
+
+- Set `CSRF_SECRET`.
+- Confirm every POST form includes `_csrf`.
+- Confirm Socket.IO and upload flows still work with CSRF rules.
 
 ## Media Storage
 
-For early deployment, local uploads may work for testing, but local storage is not ideal for long-term production.
+Current behavior:
 
-Production should eventually use cloud or sponsor-approved storage so uploaded media is not lost during server restarts or redeployments.
+- Uploaded files are stored in local `storage/`.
+- The server exposes uploaded files at `/storage`.
+- File metadata is stored in MongoDB.
 
-See [Media and Storage](https://github.com/enockola/tapitude/wiki/Media-and-Storage).
+This is acceptable for local development and controlled demos.
 
-## Scheduled Publishing
+For production, use durable object storage such as:
 
-Scheduled posts require a process that checks for due posts and publishes them.
+- AWS S3
+- Cloudflare R2
+- Azure Blob Storage
+- Google Cloud Storage
+- Sponsor-approved storage
 
-Possible MVP approaches:
+The existing `FileService` should be the abstraction point for future storage changes.
 
-- Run a scheduled job inside the Node app.
-- Use a hosting-provider cron job to call a protected endpoint.
-- Use a database query on page load as a temporary MVP fallback, if time is limited.
+## Logging
 
-The scheduled publishing process must enforce the 25 active post limit and delete the oldest active post/media when needed.
+The app uses Pino.
+
+Production logging writes to console and `logs/app.log`.
+
+Recommended follow-up:
+
+- Confirm logs are retained by the hosting platform.
+- Avoid logging sensitive secrets.
+- Fix the startup log interpolation if needed:
+
+```ts
+logger.info(`Server started on port ${process.env.PORT}`);
+```
 
 ## Production Checklist
 
-Before production deployment:
+Before production/demo handoff:
 
-- Set `NODE_ENV=production`.
-- Set a secure `SESSION_SECRET`.
-- Set `USE_MOCK_DATA=false`.
-- Set `MONGODB_URI`.
-- Confirm admin account creation process.
-- Confirm file upload size limits.
-- Confirm allowed file types.
-- Confirm media deletion behavior.
-- Confirm public creator URLs work.
-- Confirm disabled creator accounts cannot log in.
-- Confirm public pages only show active posts.
-- Confirm scheduled posts do not appear early.
-- Confirm oldest post/media deletion works when the 26th active post is published.
+- `npm install` completes successfully.
+- `npm run dev` works from a clean clone.
+- `npm start` works from a clean clone.
+- `.env.example` contains all required environment variables.
+- MongoDB connection succeeds.
+- Admin account can be created.
+- Login/logout works.
+- CSRF works on all forms.
+- Creator account creation works.
+- Creator profile update works.
+- Post create/edit/delete works.
+- Media upload/delete works.
+- Public content hub loads published content.
+- Disabled creator hubs are hidden.
+- Oldest-post deletion works at the 25-post limit.
+- No uploaded user files are committed to Git.
 
-## Related Documentation
+## Known Production Risks
 
-- [Project Plan](https://github.com/enockola/tapitude/wiki/Project-Plan)
-- [Media and Storage](https://github.com/enockola/tapitude/wiki/Media-and-Storage)
-- [Database Schema](https://github.com/enockola/tapitude/wiki/Database-Schema)
-- [API Plan](https://github.com/enockola/tapitude/wiki/Api-Plan)
+- Local file storage can be lost on redeploy depending on hosting provider.
+- Socket.IO content hub room behavior should be reviewed before multi-user production use.
+- Account deletion cleanup should be verified so posts/media are not orphaned.
+- TypeScript checks should be made reliable before long-term maintenance.
+
