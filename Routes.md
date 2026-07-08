@@ -1,93 +1,204 @@
-A concise route map for the Tapitude Creator Hub.
+# Routes
 
-In the codebase root routes are written directly in `/src/server.ts`, Sub-routes are in `src/routes` and `src/controllers`
+This page maps the current route groups in Tapitude Creator Hub.
 
+Routes are registered in:
 
-## Index
-Creator public page and individual public post page
-`/`
+```txt
+src/server.ts
+```
+
+Route group files live in:
+
+```txt
+src/routes/
+```
+
+Controller behavior lives in:
+
+```txt
+src/controllers/
+```
+
+## Public Index Routes
+
+Mounted at:
+
+```txt
+/
+```
+
+Routes:
 
 ```txt
 GET /
 GET /about
 ```
 
-## Auth
-For authentication, login and logout
-`/auth`
+Controller:
 
 ```txt
-GET /login
-POST /login
-POST /logout
+src/controllers/index.controller.ts
 ```
 
-## Admin
-Creator account management, creator post management, analytics
-`/admin`
+## Auth Routes
+
+Mounted at:
 
 ```txt
-GET    /users
-POST   /users
-GET    /users/:id
-PATCH  /users/:id
-DELETE /users/:id
-GET    /creators/:creatorId/posts
-DELETE /creators/:creatorId/posts/:postId
+/auth
 ```
 
-## Creator
-Dashboard, profile, post management
-`/creator`
+Routes:
 
 ```txt
-GET /dashboard
-GET /content
-GET /profile
+GET  /auth/login
+POST /auth/login
+POST /auth/logout
 ```
 
-## Content Hub
-`/content-pages`
+Controller:
 
 ```txt
-GET /c/:creatorSlug
+src/controllers/auth.controller.ts
 ```
 
-## Media (tbd)
-Development upload serving
+## Admin Routes
+
+Mounted at:
+
 ```txt
-GET /uploads/:filename
-GET /c/:creatorSlug
-GET /p/:postSlug
+/admin
 ```
 
-## Health Check (tbd)
-Server health check
+Routes:
+
 ```txt
-GET /api/health
+GET  /admin/dashboard
+GET  /admin/creators
+GET  /admin/creators/new
+GET  /admin/edit-creator-account/:id
+POST /admin/creators/new
+POST /admin/edit-creator-account/:id
+POST /admin/delete-creator-account/:id
 ```
 
+Controller:
 
-## API Business Rules
+```txt
+src/controllers/admin.controller.ts
+```
 
-The API should enforce these rules:
+Access:
 
-- Admin-only routes require the `admin` role.
-- Creator-only routes require the `creator` role.
-- Creators can only manage their own profile, posts, and media.
-- Public consumers do not need accounts.
-- Each creator can have up to 25 active posts.
-- Each creator can have up to 25 scheduled posts.
-- The public creator page returns the latest 25 active posts.
-- When a 26th active post is published, the oldest active post and its media are permanently deleted.
+- Must be logged in.
+- Must have `admin` role.
 
-***
+## Creator Routes
 
-## Related Documentation
+Mounted at:
 
-- [Authentication and Roles](https://github.com/enockola/tapitude/wiki/Authentication-and-Roles)
-- [Content Strategy](https://github.com/enockola/tapitude/wiki/Content-Strategy)
-- [Media and Storage](https://github.com/enockola/tapitude/wiki/Media-and-Storage)
-- [Database Schema](https://github.com/enockola/tapitude/wiki/Database-Schema)
-- [Express Views](https://github.com/enockola/tapitude/wiki/Express-Views)
+```txt
+/creator
+```
+
+Routes:
+
+```txt
+GET  /creator/dashboard
+GET  /creator/content
+GET  /creator/pages/:id/editor
+GET  /creator/profile
+POST /creator/profile/update
+POST /creator/pages/new-page
+POST /creator/pages/create
+POST /creator/pages/:id/update
+POST /creator/pages/upload
+POST /creator/pages/:id/delete
+```
+
+Controller:
+
+```txt
+src/controllers/creator.controller.ts
+```
+
+Access:
+
+- Must be logged in.
+- Must have `creator` or `admin` role.
+- Creator account must be active.
+
+## Content Hub Routes
+
+Mounted at:
+
+```txt
+/content-hub
+```
+
+Routes:
+
+```txt
+GET /content-hub
+GET /content-hub/:slug
+```
+
+Controller:
+
+```txt
+src/controllers/viewer_content_hub.controller.ts
+```
+
+Socket.IO namespace:
+
+```txt
+/content-hub
+```
+
+Socket events:
+
+```txt
+requestContent
+likePost
+disconnect
+```
+
+## Static and Upload Routes
+
+Static files:
+
+```txt
+public/
+```
+
+Uploaded files:
+
+```txt
+/storage
+```
+
+## Removed/Outdated Route References
+
+The older wiki referenced routes that do not currently exist:
+
+```txt
+/c/:creatorSlug
+/p/:postSlug
+/content-pages
+/uploads/:filename
+/api/health
+/admin/users
+/admin/creators/:creatorId/posts
+```
+
+Do not document these as current routes unless they are implemented later.
+
+## Route Rules
+
+- Admin routes require admin access.
+- Creator routes require creator/admin access.
+- Creators should only mutate their own posts, profile, and media.
+- POST routes should include CSRF protection.
+- Public viewer routes do not require login.
 
