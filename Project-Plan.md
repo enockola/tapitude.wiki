@@ -1,70 +1,101 @@
-This page defines the current Tapitude Creator Hub MVP scope, priorities, and boundaries. Update this page first when sponsors change the overall project direction.
+# Project Plan
 
-# Project Summary
-Tapitude Creator Hub is a dashboard where approved content creators can manage posts that appear on public Tapitude pages. Public consumers access those pages through URLs connected to Tapitude NFC chips.
+This page defines the current Tapitude Creator Hub scope, priorities, and boundaries.
 
-The NFC chip implementation itself is not the main focus of this MVP. The current focus is building the creator/admin platform that manages content and prepares the public page experience.
+## Project Summary
 
-# Current Scope
-- Admin Dashboard
-  - Admin login
-  - Admin-created creator accounts
-  - Admin analytics
-- Creator Dashboard
-  - Creator login
-  - Creator profile/page management
-  - Content post creation and editing
-  - Media uploads for posts
-  - Public creator page showing visible and scheduled posts
-  - Creator analytics
-- Content Hub
-- MongoDB database
-- Documentation for future developers
+Tapitude Creator Hub is a dashboard where approved content creators manage posts that appear on a public Tapitude content hub. Public viewers access a creator's hub through a URL, often connected to a Tapitude NFC experience.
 
-## Out of Scope for MVP
-The following items are not part of the current MVP:
+The NFC hardware/chip implementation is not the focus of this codebase. This project focuses on the creator/admin web platform and the public content viewing experience.
 
-- Public creator signup
-- Creator application or approval pages
-- Public user accounts
-- In-app ticket/support system
-- In-app messaging between Tapitude and creators
-- Shopping pages for followers
-- Wristband design or purchase flow
-- Full ecommerce flow
-- Advanced analytics dashboards
-- Full Swagger/OpenAPI documentation
-- Advanced media processing/transcoding
+## Current Scope
 
-## MVP Build Priorities
-1. Finalize data model and post lifecycle rules.
-2. Build authentication and role protection.
-3. Build admin creator-account management.
-4. Build creator dashboard and profile editing.
-5. Build content post CRUD with media upload support.
-6. Add publish/schedule logic and post limit enforcement.
-7. Build public creator page and individual public post pages.
-8. Add basic admin analytics.
-9. Prepare deployment and storage plan.
+### Admin Features
 
+- Admin login.
+- Admin dashboard.
+- Manual creator account creation.
+- Creator account list.
+- Creator account editing.
+- Creator account disabling/deletion.
 
-# Sponsors
-- Tapitude will work directly with creators by invitation.
-- Creators will not create their own accounts through a public signup form.
-- Admins will manually create creator accounts.
-- Admins need to create, disable, and delete creator accounts.
-- Admins need to select a creator, view the creator's active posts, and delete posts when needed.
-- The public creator page should show the latest 25 active posts.
-- Creators may have up to 25 scheduled posts queued for future publishing.
-- When a 26th active post is published, the oldest active post and its related media should be permanently deleted.
-- Support should be handled through email at `support@tapitude.com`.
+### Creator Features
 
-***
+- Creator login.
+- Creator dashboard.
+- Creator profile and branding management.
+- Post creation.
+- Post editing.
+- Media upload and deletion.
+- Publish/schedule timing through `publishDate`.
+- Post limit warning and enforcement.
+- Basic analytics display.
 
-## Related Documentation
+### Public Viewer Features
 
-- [Authentication and Roles](https://github.com/enockola/tapitude/wiki/Authentication-and-Roles)
-- [Content Strategy](https://github.com/enockola/tapitude/wiki/Content-Strategy)
-- [Media and Storage](https://github.com/enockola/tapitude/wiki/Media-and-Storage)
-- [API Plan](https://github.com/enockola/tapitude/wiki/Api-Plan)
-- [Database Schema](database-schema.md)
+- Public creator content hub.
+- Published post loading through Socket.IO.
+- Likes.
+- View tracking.
+- Creator account status check before showing hub.
+
+### Data and Infrastructure
+
+- MongoDB persistence.
+- Mongoose models.
+- Session-based authentication.
+- CSRF protection.
+- Local file storage for development.
+- Pino logging.
+- Project documentation.
+
+## Out of Scope
+
+The following are not current implementation goals:
+
+- Public creator signup.
+- Creator application/approval forms.
+- Public viewer accounts.
+- Public comments.
+- Ecommerce/shopping flows.
+- Wristband/chip purchasing flow.
+- Advanced analytics dashboards.
+- Advanced media processing/transcoding.
+- Multiple media files per post.
+- Public post detail pages.
+- Full REST API documentation.
+
+## Current Product Rules
+
+- Admins manually create creator accounts.
+- Creators manage their own profile and posts.
+- Public viewers do not log in.
+- A creator's public hub is available at `/content-hub/:creatorSlug`.
+- Disabled creator accounts should not expose a public hub.
+- Creators can upload one media file per post.
+- Creators can have up to 25 content pages.
+- When creating beyond the post limit, the oldest post should be deleted with its media.
+- Scheduled/published behavior should be based on publish timing.
+
+## Known Implementation Items to Resolve
+
+Before final handoff, resolve:
+
+- `package.json` startup scripts should point to the actual server file.
+- `.env.example` should include all required environment variables, including `CSRF_SECRET`.
+- The content hub Socket.IO response should not be broadcast to unrelated viewers.
+- `ContentPage.status` usage should be reconciled with the current schema.
+- Media upload/update paths should consistently enforce creator ownership.
+- Admin creator deletion should be reviewed for content/media cleanup.
+- Automated tests should be added for core workflows.
+
+## Recommended Next Priorities
+
+1. Fix setup/config mismatches.
+2. Reconcile content publish status rules.
+3. Fix content hub Socket.IO room/emit behavior.
+4. Add ownership checks to all post/media mutations.
+5. Add tests for login, create, edit, upload, delete, and content hub visibility.
+6. Review production storage needs.
+7. Add deployment documentation and final QA checklist.
+
