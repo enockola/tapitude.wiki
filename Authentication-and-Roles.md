@@ -1,103 +1,135 @@
-This page defines user roles, permissions, and access rules for the Tapitude Creator Hub MVP.
+# Authentication and Roles
 
-# Roles
-The MVP should start with two authenticated roles:
+This page explains how users access Tapitude Creator Hub and what each role is allowed to do.
+
+## User Types
+
+Tapitude currently has two authenticated roles:
 
 ```txt
 admin
 creator
 ```
 
-Public consumers are not authenticated users.
+Public viewers do not have accounts.
 
 ## Admin Role
 
-Admins manage creator accounts, creator content, and basic analytics.
+Admins manage creator accounts and oversee the creator platform.
 
 Admins can:
 
-- Log in to the admin dashboard
-- Create creator accounts manually
-- View creator accounts
-- Update creator account information
-- Disable creator accounts
-- Delete creator accounts
-- Select a creator and view that creator's active posts
-- Delete creator posts
-- View basic MVP analytics
+- Log in to the admin dashboard.
+- View basic admin dashboard counts.
+- View creator accounts.
+- Create creator accounts manually.
+- Edit creator account details.
+- Disable or reactivate creator accounts.
+- Delete creator accounts.
+
+Current admin pages live under:
+
+```txt
+/admin
+```
+
+Admin routes are protected by:
+
+- Session authentication
+- `admin` role checks
+- CSRF protection on POST requests
 
 ## Creator Role
 
-Creators manage their own profile/page and content posts.
+Creators manage their own Tapitude profile and posts.
 
 Creators can:
 
-- Log in to the creator dashboard
-- View and update their own profile/page information
-- Create posts
-- Upload media for their own posts
-- Edit their own posts
-- Publish posts
-- Schedule posts
-- View active and scheduled post counts
-- Access the support email link
+- Log in to the creator dashboard.
+- View dashboard metrics.
+- Edit their profile and public brand information.
+- Create a new post shell.
+- Edit post text, publish timing, media display mode, and media.
+- Upload or delete media for their own posts.
+- Delete their own posts.
 
-Creators should not be able to access other creators' accounts, posts, media, or analytics.
+Current creator pages live under:
 
-## Public Consumer Access
+```txt
+/creator
+```
 
-Public consumers do not need accounts.
+Creator routes are protected by:
 
-Public consumers can:
+- Session authentication
+- `creator` or `admin` role checks
+- Active-account checks
+- CSRF protection on POST requests
+- Ownership checks in controller queries
 
-- Open a creator's public page at `/c/:creatorSlug`
-- View up to 25 active posts from that creator
-- Open an individual active post at `/p/:postSlug`
+## Public Viewer Access
 
-Public consumers cannot create, edit, delete, or schedule content.
+Public viewers do not log in.
+
+Viewers can:
+
+- Open a creator public content hub.
+- Load published posts for that creator.
+- Like posts.
+
+Current public content hub URL pattern:
+
+```txt
+/content-hub/:creatorSlug
+```
+
+Older wiki references to `/c/:creatorSlug` and `/p/:postSlug` do not match the current codebase.
 
 ## Account Statuses
 
-Recommended MVP account statuses:
+Current user statuses:
 
 ```txt
 active
 disabled
 ```
 
-### Active Account
+### Active
 
-An active creator can log in and manage their content.
+An active creator can log in and manage content.
 
-### Disabled Account
+### Disabled
 
-A disabled creator should not be able to log in. For the MVP, the safest recommendation is that disabled creator public pages should also be hidden or unavailable unless the sponsors request a different behavior.
+A disabled creator should not be able to use the creator dashboard. The current content hub controller also checks the creator account status and hides public content hubs for inactive creator accounts.
 
-### Deleted Account
+### Deleted
 
-A deleted account should be permanently removed by an admin. If a creator account is deleted, the system should also remove that creator's profile, posts, and associated media unless the sponsors request a retention policy later.
+Admin deletion currently removes the user and creator profile. Related content and media cleanup should be reviewed before production handoff.
 
-## Authentication Recommendation
+## Authentication Flow
 
-For this MVP, session or cookie-based authentication is a good fit because the dashboard is server-rendered with EJS.
+1. User submits the login form at `/auth/login`.
+2. The app looks up the user by email.
+3. The app checks account status.
+4. The app compares the password with the stored bcrypt hash.
+5. The app stores the user id in the session.
+6. The app redirects admins to `/admin/dashboard`.
+7. The app redirects creators to `/creator/dashboard`.
 
-The app should include:
+## Security Notes
 
-- Password hashing
-- Login route
-- Logout route
-- Current-user route
-- Protected dashboard routes
-- Role-based middleware
-- Environment variables for secrets
-- Ownership checks so creators can only manage their own content
+The app uses:
 
+- Bcrypt password hashing.
+- Session cookies.
+- MongoDB-backed sessions.
+- Current-user attachment middleware.
+- Role checks.
+- CSRF protection.
 
-***
+Recommended follow-up:
 
+- Confirm every form includes `_csrf`.
+- Ensure `.env.example` includes `CSRF_SECRET`.
+- Continue owner-scoping all creator post/media updates by both `_id` and `creatorId`.
 
-## Related Documentation
-
-- [Project Plan](https://github.com/enockola/tapitude/wiki/Project-Plan)
-- [API Plan](https://github.com/enockola/tapitude/wiki/Api-Plan)
-- [Database Schema](https://github.com/enockola/tapitude/wiki/Database-Schema)
