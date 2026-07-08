@@ -1,162 +1,198 @@
-This page defines the recommended project structure for the Tapitude Creator Hub MVP.
+# Directory Structure
 
-The structure should stay simple enough for the current team to maintain while still separating routes, controllers, services, models, views, and static assets.
+This page documents the current project structure. It replaces older starter-template structure proposals that did not match the actual repository.
 
-## Filesystem Layout
+## Root Files
 
 ```txt
-tapitude-creator-hub/
-├── README.md
-├── package.json
-├── package-lock.json
-├── .env.example
-├── .gitignore
-│
-├── src/
-│   ├── app.js
-│   ├── server.js
-│   │
-│   ├── config/
-│   │   ├── db.js
-│   │   └── env.js
-│   │
-│   ├── routes/
-│   │   ├── auth.routes.js
-│   │   ├── admin.routes.js
-│   │   ├── creator.routes.js
-│   │   ├── content-post.routes.js
-│   │   ├── public.routes.js
-│   │   ├── media.routes.js
-│   │   └── health.routes.js
-│   │
-│   ├── controllers/
-│   │   ├── auth.controller.js
-│   │   ├── admin.controller.js
-│   │   ├── creator.controller.js
-│   │   ├── content-post.controller.js
-│   │   ├── public.controller.js
-│   │   ├── media.controller.js
-│   │   └── health.controller.js
-│   │
-│   ├── services/
-│   │   ├── auth.service.js
-│   │   ├── user.service.js
-│   │   ├── creator-profile.service.js
-│   │   ├── content-post.service.js
-│   │   ├── media.service.js
-│   │   ├── analytics.service.js
-│   │   └── audit-log.service.js
-│   │
-│   ├── models/
-│   │   ├── User.js
-│   │   ├── CreatorProfile.js
-│   │   ├── ContentPost.js
-│   │   ├── MediaAsset.js
-│   │   ├── AnalyticsEvent.js
-│   │   └── AuditLog.js
-│   │
-│   ├── middleware/
-│   │   ├── requireAuth.js
-│   │   ├── requireRole.js
-│   │   ├── requireOwnership.js
-│   │   ├── upload.js
-│   │   ├── validateRequest.js
-│   │   └── errorHandler.js
-│   │
-│   └── utils/
-│       ├── createSlug.js
-│       ├── asyncHandler.js
-│       ├── deleteFile.js
-│       └── logger.js
-│
-├── views/
-│   ├── layouts/
-│   ├── partials/
-│   ├── auth/
-│   ├── admin/
-│   ├── creator/
-│   ├── public/
-│   └── errors/
-│
-├── public/
-│   ├── css/
-│   │   ├── base/
-│   │   ├── components/
-│   │   ├── layout/
-│   │   ├── tokens/
-│   │   ├── utilities/
-│   │   └── main.css
-│   │
-│   ├── js/
-│   │   ├── auth.js
-│   │   ├── admin-dashboard.js
-│   │   ├── creator-dashboard.js
-│   │   └── content-editor.js
-│   │
-│   └── assets/
-│       ├── images/
-│       └── icons/
-│
-├── uploads/
-│   └── .gitkeep
-│
-└── tests/
+README.md
+package.json
+package-lock.json
+tsconfig.json
+.env.example
+project-overview.md
+project-recommendations.md
 ```
 
-| Folder | Responsibility |
-| --- | --- |
-| `docs/` | Wiki/project documentation |
-| `src/` | Backend application code |
-| `src/config/` | Database and environment configuration |
-| `src/routes/` | Route definitions |
-| `src/controllers/` | Request/response handling |
-| `src/services/` | Business logic, including post limits and media deletion |
-| `src/models/` | MongoDB/Mongoose models |
-| `src/middleware/` | Auth, role checks, validation, uploads, and error handling |
-| `src/utils/` | Small reusable helper functions |
-| `views/` | EJS templates rendered by Express |
-| `public/` | Static CSS, JavaScript, images, and icons |
-| `uploads/` | Local development media uploads |
-| `tests/` | Future automated tests |
+## Main Application Folders
 
-## Views
+```txt
+src/
+views/
+public/
+storage/
+```
 
-- `views/` for `.ejs` templates rendered by Express.
-- views/partials/` for reusable page pieces.
-- `public/` for browser-loaded static files such as CSS, client-side JavaScript, images, and icons.
-  - Use `public/` for files the browser loads directly:
+## `src/`
+
+Backend application code.
+
+```txt
+src/
+  server.ts
+  controllers/
+  routes/
+  models/
+  middleware/
+  utils/
+  types/
+  new_admin_account.ts
+  test.ts
+```
+
+### `src/server.ts`
+
+Main application entry point.
+
+Responsibilities:
+
+- Load environment configuration.
+- Connect to MongoDB.
+- Set up Express.
+- Set up sessions.
+- Register middleware.
+- Mount routes.
+- Start Socket.IO.
+- Register error handlers.
+- Start the HTTP server.
+
+### `src/controllers/`
+
+Request handlers and workflow logic.
+
+Current major controllers:
+
+```txt
+admin.controller.ts
+auth.controller.ts
+creator.controller.ts
+index.controller.ts
+viewer_content_hub.controller.ts
+```
+
+### `src/routes/`
+
+Small route registration files that delegate behavior to controllers.
+
+Current route groups:
+
+```txt
+admin.routes.js
+auth.routes.js
+creator.routes.js
+index.routes.js
+viewer_content_hub.routes.js
+```
+
+### `src/models/`
+
+Mongoose models and file storage service.
+
+Important files:
+
+```txt
+User.ts
+CreatorProfile.ts
+ContentPage.ts
+FileService.ts
+AuditLog.js
+Theme.js
+```
+
+### `src/middleware/`
+
+Authentication, role checks, CSRF protection, request attachment, and error pages.
+
+Important files:
+
+```txt
+security.ts
+requireAuth.ts
+reqAttachments.ts
+errorPages.js
+```
+
+### `src/utils/`
+
+Shared helpers.
+
+Important files:
+
+```txt
+asyncHandler.ts
+dbUtils.ts
+loggingUtils.ts
+timezoneUtils.ts
+```
+
+## `views/`
+
+Server-rendered EJS templates.
+
+```txt
+views/
+  admin/
+  creator/
+  content_hub/
+  errors/
+  partials/
+  public/
+  about.ejs
+  home.ejs
+  login.ejs
+```
+
+Important sections:
+
+- `views/admin/`: admin dashboard and creator account pages.
+- `views/creator/`: creator dashboard, content list, editor, and profile.
+- `views/content_hub/`: public viewer content hub.
+- `views/partials/`: shared head, topbar, sidebar, scripts, footer.
+- `views/errors/`: 403, 404, and 500 pages.
+
+## `public/`
+
+Static browser-loaded assets.
+
 ```txt
 public/
-├── css/
-├── js/
-└── assets/
+  assets/
+  bootstrap/
+  css/
+  js/
 ```
 
-## CSS Plan
+Important files:
 
-If the project uses cascade layers, `public/css/main.css` can control the layer order.
+- `public/js/content-editor.js`
+- `public/js/content-hub.js`
+- `public/js/main.js`
+- `public/css/dashboard.css`
+- `public/css/content-hub.css`
+- `public/css/layout/forms.css`
 
-```css
-@layer reset, tokens, base, layout, components, utilities;
+## `storage/`
 
-@import url("./base/reset.css") layer(reset);
-@import url("./tokens/colors.css") layer(tokens);
-@import url("./tokens/variables.css") layer(tokens);
-@import url("./base/elements.css") layer(base);
-@import url("./layout/dashboard.css") layer(layout);
-@import url("./layout/forms.css") layer(layout);
-@import url("./layout/public-page.css") layer(layout);
-@import url("./components/buttons.css") layer(components);
-@import url("./components/cards.css") layer(components);
-@import url("./components/nav.css") layer(components);
-@import url("./utilities/utilities.css") layer(utilities);
+Runtime upload storage.
+
+Uploaded files are served through:
+
+```txt
+/storage/<fileKey>
 ```
 
-***
+Uploaded user files should not be committed to Git.
 
-## Related Documentation
+## Future Refactor Direction
 
-- [Express Views](https://github.com/enockola/tapitude/wiki/Express-Views)
-- [API Plan](https://github.com/enockola/tapitude/wiki/Api-Plan)
-- [Media and Storage](https://github.com/enockola/tapitude/wiki/Media-and-Storage)
-- [Deployment Plan](https://github.com/enockola/tapitude/wiki/Deployment-Plan)
+The current app does not have a `src/services/` folder, but adding one later would be useful.
+
+Good future service candidates:
+
+- `ContentPageService`
+- `CreatorProfileService`
+- `AnalyticsService`
+- Cloud-backed `FileService`
+
+Do not document these as current folders until they exist.
+
