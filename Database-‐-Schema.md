@@ -1,307 +1,216 @@
-This page defines the recommended MongoDB collections, fields, indexes, and data rules for the Tapitude Creator Hub MVP.
+# Database - Schema
 
-MongoDB collections should include:
+This page documents the current important Mongoose models used by Tapitude Creator Hub.
+
+## Users
+
+Model file:
 
 ```txt
-users
-creator_profiles
-content_posts
-media_assets
-analytics_events
-audit_logs
+src/models/User.ts
 ```
 
-## Collection Responsibility Summary
+Purpose:
 
-| Collection | Responsibility |
-| --- | --- |
-| `users` | Admin and creator login accounts |
-| `creator_profiles` | Public creator page/profile information and theme settings |
-| `content_posts` | Creator posts shown or scheduled for public display |
-| `media_assets` | Metadata for uploaded media connected to posts |
-| `analytics_events` | Basic page/post view and click tracking, if implemented |
-| `audit_logs` | Important admin/system actions |
+- Stores admin and creator login accounts.
 
-## `users`
-
-Stores authentication and account information.
+Important fields:
 
 ```txt
-_id
 name
 email
 passwordHash
 role
 status
-createdByAdminId
-lastLoginAt
 createdAt
 updatedAt
 ```
 
-Recommended roles:
+Roles:
 
 ```txt
 admin
 creator
 ```
 
-Recommended statuses:
+Statuses:
 
 ```txt
 active
 disabled
 ```
 
-Notes:
+Important methods:
 
-- Public creator signup is out of scope.
-- Creator accounts are created manually by admins.
-- Disabled creators should not be able to log in.
+- `createAccount`
+- `findByEmail`
+- `comparePassword`
+- `disableAccount`
+- `enableAccount`
+- `changePassword`
 
-## `creator_profiles`
+## Creator Profiles
 
-Stores creator-specific public page information.
+Model file:
 
 ```txt
-_id
+src/models/CreatorProfile.ts
+```
+
+Purpose:
+
+- Stores creator profile and public hub branding information.
+
+Important fields:
+
+```txt
 userId
-displayName
 creatorSlug
+displayName
 brandName
+brandColor
 bio
-profileImageUrl
-supportEmail
-publicPageStatus
-themeSettings
+profileImageKey
+totalViews
+totalLikes
 createdAt
 updatedAt
 ```
 
-Recommended `publicPageStatus` values:
-
-```txt
-active
-disabled
-```
-
-Recommended `themeSettings` fields:
-
-```txt
-fontFamily
-primaryColor
-backgroundColor
-buttonColor
-layout
-```
-
 Notes:
 
-- `userId` references the creator's record in `users`.
-- `creatorSlug` is used for public creator pages like `/c/demo-creator`.
-- Theme settings can be embedded in `creator_profiles` for the MVP to keep the schema simpler.
+- `userId` references the creator's `User`.
+- `creatorSlug` is generated from the user id when the profile is saved.
+- `profileImageKey` references uploaded file metadata.
 
-## `content_posts`
+## Content Pages
 
-Stores posts created by creators.
+Model file:
 
 ```txt
-_id
+src/models/ContentPage.ts
+```
+
+Purpose:
+
+- Stores creator posts/content pages shown in the content hub.
+
+Important fields currently defined in the schema:
+
+```txt
 creatorId
-title
-slug
+fileKey
 body
-buttonText
-externalLink
-status
-scheduledFor
-publishedAt
+publishDate
+likes
+viewedBy
+preserveAspectRatio
 createdAt
 updatedAt
 ```
 
-Recommended MVP status values:
-
-```txt
-active
-scheduled
-```
-
-Optional future status values:
-
-```txt
-draft
-disabled
-```
-
 Notes:
 
-- `creatorId` references the creator's user account in `users`.
-- Active posts appear publicly.
-- Scheduled posts do not appear publicly until their scheduled date/time.
-- The public creator page should query active posts only.
+- `creatorId` references the creator's `User`.
+- `fileKey` references uploaded file metadata.
+- `publishDate` is used to determine whether a post is scheduled or published.
+- `viewedBy` helps prevent counting the same viewer repeatedly.
+- `preserveAspectRatio` controls how media should display.
 
-## `media_assets`
+Known issue:
 
-Stores metadata for uploaded files.
+- Current controllers and views also reference a `status` field. The schema should be updated to include `status` or the code should be simplified to use `publishDate` only.
+
+## Files
+
+Model/service file:
 
 ```txt
-_id
-creatorId
-contentPostId
-fileName
+src/models/FileService.ts
+```
+
+Purpose:
+
+- Stores metadata for uploaded files and manages local file operations.
+
+Important metadata fields:
+
+```txt
+fileKey
 originalName
-fileType
-mimeType
-sizeBytes
-fileUrl
-storageProvider
-storageKey
+contentType
+fileSize
+ownerId
 createdAt
+isActive
 ```
 
-Recommended `fileType` values:
+Storage behavior:
+
+- Physical files are saved in `storage/`.
+- The browser can access files through `/storage/<fileKey>`.
+- The app stores `fileKey` on content pages and creator profiles.
+
+## Audit Logs
+
+Model file:
 
 ```txt
-image
-video
-document
-other
+src/models/AuditLog.js
 ```
 
-Recommended `storageProvider` values:
+Purpose:
+
+- Provides a schema for logging important system/admin actions.
+
+Important fields:
 
 ```txt
-local
-cloudinary
-s3
-gcs
-azure
-other
-```
-
-Notes:
-
-- For the MVP, one media asset per post is recommended.
-- If a post is permanently deleted, its media asset and physical file should also be deleted.
-
-## `analytics_events`
-
-Stores basic analytics events if tracking is implemented.
-
-```txt
-_id
-creatorId
-contentPostId
-eventType
-route
-referrer
-userAgent
-ipHash
-createdAt
-```
-
-Recommended `eventType` values:
-
-```txt
-creator_page_view
-post_view
-link_click
-```
-
-Notes:
-
-- Basic analytics are part of the MVP request.
-- Avoid storing unnecessary personal data.
-- If IP addresses are needed for basic counting, store a hash rather than a raw IP address.
-
-## `audit_logs`
-
-Tracks important admin and system actions.
-
-```txt
-_id
 actorUserId
 action
 targetType
 targetId
 metadata
 createdAt
+updatedAt
 ```
 
-Example actions:
+Note:
 
-```txt
-creator_account_created
-creator_account_disabled
-creator_account_deleted
-post_deleted_by_admin
-oldest_post_auto_deleted
-scheduled_post_published
-```
+- The model exists, but audit logging does not appear to be a major active workflow yet.
 
-## Main Data Rules
+## Recommended Indexes
 
-### Active Post Limit
-
-Each creator can have up to 25 active posts.
-
-When a creator publishes a 26th active post, the system should permanently delete the oldest active post and its associated media.
-
-### Scheduled Post Limit
-
-Each creator can have up to 25 scheduled posts.
-
-If a creator already has 25 scheduled posts, the system should reject any additional scheduled post request until one of the scheduled posts is published or deleted.
-
-### Public Query Rule
-
-The public creator page should use this query behavior:
-
-```txt
-creatorId = selected creator
-status = active
-sort by publishedAt descending
-limit 25
-```
-
-### Media Deletion Rule
-
-When a post is permanently deleted, the system should also delete:
-
-- The `content_posts` record
-- The connected `media_assets` record
-- The actual uploaded file from local or cloud storage
-
-## Helpful Indexes
-
-Recommended indexes:
+Recommended indexes to confirm:
 
 ```txt
 users.email unique
 users.role
 users.status
-creator_profiles.userId unique
-creator_profiles.creatorSlug unique
-content_posts.creatorId
-content_posts.slug unique
-content_posts.status
-content_posts.scheduledFor
-content_posts.publishedAt
-content_posts.creatorId + status + publishedAt
-media_assets.contentPostId
-media_assets.creatorId
-analytics_events.creatorId
-analytics_events.contentPostId
-analytics_events.eventType
-analytics_events.createdAt
-audit_logs.actorUserId
-audit_logs.targetType + targetId
+creatorprofiles.userId unique
+creatorprofiles.creatorSlug unique
+contentpages.creatorId
+contentpages.publishDate
+files.fileKey
+files.ownerId
+auditlogs.actorUserId
+auditlogs.targetType + targetId
 ```
 
-## Related Documentation
+## Removed/Outdated Schema Ideas
 
-- [Data Model Diagram](https://github.com/enockola/tapitude/wiki/Data-Model-Diagram)
-- [Content Strategy](https://github.com/enockola/tapitude/wiki/Content-Strategy)
-- [Media and Storage](https://github.com/enockola/tapitude/wiki/Media-and-Storage)
-- [API Plan](https://github.com/enockola/tapitude/wiki/Api-Plan)
+The old wiki mentioned fields that are not part of the current codebase:
+
+- `title`
+- `slug` on content posts
+- `buttonText`
+- `externalLink`
+- `scheduledFor`
+- `publishedAt`
+- `themeSettings`
+- `supportEmail`
+- Separate `media_assets` model
+- Separate `analytics_events` model
+
+These should not be documented as current implementation unless the team reintroduces them.
+
