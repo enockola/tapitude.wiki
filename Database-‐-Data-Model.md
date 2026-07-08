@@ -1,19 +1,18 @@
-# Data Model Diagram
+# Database - Data Model
 
-## Purpose of This Page
+This page gives a high-level view of the current MongoDB document relationships used by Tapitude Creator Hub.
 
-This page provides a visual overview of the recommended MongoDB collection relationships for the Tapitude Creator Hub MVP.
+The app uses MongoDB through Mongoose. This is not a traditional relational ERD, but the documents do reference each other by id.
 
-This is not a strict relational ERD. It is a MongoDB collection relationship diagram that shows how documents reference each other.
+## Current Main Collections
 
 ```mermaid
 erDiagram
     USERS ||--o| CREATOR_PROFILES : "has profile"
-    USERS ||--o{ CONTENT_POSTS : "creator owns"
-    CONTENT_POSTS ||--o| MEDIA_ASSETS : "has media"
-    USERS ||--o{ ANALYTICS_EVENTS : "receives events"
-    CONTENT_POSTS ||--o{ ANALYTICS_EVENTS : "receives events"
-    USERS ||--o{ AUDIT_LOGS : "performs actions"
+    USERS ||--o{ CONTENT_PAGES : "owns"
+    CONTENT_PAGES ||--o| FILES : "references media by fileKey"
+    CREATOR_PROFILES ||--o| FILES : "references profile image by fileKey"
+    USERS ||--o{ AUDIT_LOGS : "may perform"
 
     USERS {
         ObjectId _id
@@ -22,8 +21,6 @@ erDiagram
         string passwordHash
         string role
         string status
-        ObjectId createdByAdminId
-        Date lastLoginAt
         Date createdAt
         Date updatedAt
     }
@@ -31,57 +28,39 @@ erDiagram
     CREATOR_PROFILES {
         ObjectId _id
         ObjectId userId
-        string displayName
         string creatorSlug
+        string displayName
         string brandName
+        string brandColor
         string bio
-        string profileImageUrl
-        string supportEmail
-        string publicPageStatus
-        object themeSettings
+        string profileImageKey
+        number totalViews
+        number totalLikes
         Date createdAt
         Date updatedAt
     }
 
-    CONTENT_POSTS {
+    CONTENT_PAGES {
         ObjectId _id
         ObjectId creatorId
-        string title
-        string slug
+        string fileKey
         string body
-        string buttonText
-        string externalLink
-        string status
-        Date scheduledFor
-        Date publishedAt
+        Date publishDate
+        number likes
+        string[] viewedBy
+        boolean preserveAspectRatio
         Date createdAt
         Date updatedAt
     }
 
-    MEDIA_ASSETS {
+    FILES {
         ObjectId _id
-        ObjectId creatorId
-        ObjectId contentPostId
-        string fileName
+        string fileKey
         string originalName
-        string fileType
-        string mimeType
-        number sizeBytes
-        string fileUrl
-        string storageProvider
-        string storageKey
-        Date createdAt
-    }
-
-    ANALYTICS_EVENTS {
-        ObjectId _id
-        ObjectId creatorId
-        ObjectId contentPostId
-        string eventType
-        string route
-        string referrer
-        string userAgent
-        string ipHash
+        string contentType
+        number fileSize
+        string ownerId
+        boolean isActive
         Date createdAt
     }
 
@@ -93,20 +72,34 @@ erDiagram
         ObjectId targetId
         object metadata
         Date createdAt
+        Date updatedAt
     }
 ```
 
-## Notes
+## Relationship Summary
 
-- `users` stores both admin and creator accounts.
-- `creator_profiles` stores public creator page information.
-- `content_posts` stores active and scheduled posts.
-- `media_assets` stores metadata for uploaded files.
-- `analytics_events` supports basic MVP analytics if implemented.
-- `audit_logs` records important admin and system actions.
+- A `User` can be an admin or creator.
+- A creator `User` has one `CreatorProfile`.
+- A creator `User` owns many `ContentPage` documents.
+- A `ContentPage` can reference one uploaded file through `fileKey`.
+- A `CreatorProfile` can reference one profile image through `profileImageKey`.
+- Uploaded file metadata is stored in `File` documents.
+- Physical uploaded files are stored in the local `storage/` folder during development.
 
-## Related Documentation
+## Analytics Model
 
-- [Database Schema](https://github.com/enockola/tapitude/wiki/Database-Schema)
-- [Content Strategy](https://github.com/enockola/tapitude/wiki/Content-Strategy)
-- [Media and Storage](https://github.com/enockola/tapitude/wiki/Media-and-Storage)
+The current app stores basic analytics directly on existing documents:
+
+- `CreatorProfile.totalViews`
+- `CreatorProfile.totalLikes`
+- `ContentPage.likes`
+- `ContentPage.viewedBy`
+
+Older wiki references to an `analytics_events` collection should be treated as future planning, not current implementation.
+
+## Known Model Cleanup
+
+Review and reconcile `ContentPage.status`.
+
+Current controllers and views reference `status`, while the inspected `ContentPage` schema is centered on `publishDate`. This should be resolved before the app is considered final.
+
