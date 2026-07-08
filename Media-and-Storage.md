@@ -1,152 +1,137 @@
-# Media and Storage (TBD)
+# Media and Storage
 
-## Purpose of This Page
+This page documents the current media upload and storage behavior.
 
-This page defines how Tapitude handles media uploads, development storage, production storage, and media deletion.
+## Current Storage Approach
 
-## Current Direction
+Tapitude currently stores uploaded files on the local filesystem.
 
-Creators can upload media for content posts. Uploaded media appears with the post on the public creator page and individual public post page.
-
-## MVP Upload Recommendation
-
-For the MVP, keep uploads simple:
-
-- Allow one media file per post at first.
-- Start with images if time is limited.
-- Add videos or documents only if the team has time and sponsors confirm the requirement.
-- Store uploaded files locally during development.
-- Store media metadata in MongoDB.
-- Plan for cloud storage in production.
-
-## Development Storage
-
-For local development, uploaded files can be stored in:
+Physical files are stored in:
 
 ```txt
-uploads/
+storage/
 ```
 
-The app can serve uploaded files through a route such as:
+The server exposes that folder at:
 
 ```txt
-GET /uploads/:filename
+/storage
 ```
 
-## GitHub Rule
-
-Uploaded user files should not be committed to GitHub.
-
-Recommended `.gitignore` setup:
+Example public file URL:
 
 ```txt
-uploads/*
-!uploads/.gitkeep
+/storage/<fileKey>
 ```
 
-This keeps the folder in the repo while ignoring actual uploaded files.
+Older wiki references to `uploads/` or `GET /uploads/:filename` do not match the current codebase.
 
-## Production Storage
+## File Metadata
 
-For production, local file storage should be replaced with a dedicated storage provider.
-
-Possible options:
-
-- Cloudinary
-- AWS S3
-- Google Cloud Storage
-- Azure Blob Storage
-- Sponsor-approved storage provider
-
-The database should store the storage URL or storage key, not the raw media file.
-
-## Media Metadata
-
-MongoDB should store metadata about uploaded media.
-
-Recommended fields:
+File metadata is stored in MongoDB through the `File` model inside:
 
 ```txt
-_id
-creatorId
-contentPostId
-fileName
+src/models/FileService.ts
+```
+
+Important metadata fields:
+
+```txt
+fileKey
 originalName
-fileType
-mimeType
-sizeBytes
-fileUrl
-storageProvider
-storageKey
+contentType
+fileSize
+ownerId
 createdAt
+isActive
 ```
 
-Recommended `fileType` values:
+## How Uploaded Files Are Referenced
+
+Content posts store media through:
 
 ```txt
-image
-video
-document
-other
+ContentPage.fileKey
 ```
 
-Recommended `storageProvider` values:
+Creator profile images are stored through:
 
 ```txt
-local
-cloudinary
-s3
-gcs
-azure
-other
+CreatorProfile.profileImageKey
 ```
 
-## Media Deletion Rule
+The file key points to file metadata and to the physical file in `storage/`.
 
-When a post is permanently deleted, its associated uploaded media should also be deleted from storage.
+## Creator Post Media
 
-This applies when:
+Current editor behavior supports one media file per post.
 
-- A creator deletes one of their posts
-- An admin deletes a creator's post
-- The system deletes the oldest active post when a 26th active post is published
-- A creator account is permanently deleted and its posts are removed
-
-Recommended deletion behavior:
-
-1. Find the media asset connected to the post.
-2. Delete the physical file from local or cloud storage.
-3. Delete the media metadata record from MongoDB.
-4. Delete the content post record from MongoDB.
-5. Optionally record the action in an audit log.
-
-## Upload Rules to Confirm
-
-The team should confirm these details with the sponsors before final implementation:
-
-- Allowed file types
-- Maximum file size
-- Whether videos are required for MVP
-- Whether PDFs/documents are required for MVP
-- Whether one post can have multiple files
-- Whether media should be reviewed by admins before becoming public
-
-## Public Display
-
-Uploaded media should appear in:
+The post editor accepts:
 
 ```txt
-GET /c/:creatorSlug
-GET /p/:postSlug
+image/*
+video/*
 ```
 
-The creator page should show the latest 25 active posts, including media previews when available.
+Upload route:
 
-The individual post page should show the full post and uploaded media.
+```txt
+POST /creator/pages/upload
+```
 
-## Related Documentation
+The upload flow:
 
-- [Content Strategy](https://github.com/enockola/tapitude/wiki/Content-Strategy)
-- [API Plan](https://github.com/enockola/tapitude/wiki/Api-Plan)
-- [Database Schema](https://github.com/enockola/tapitude/wiki/Database-Schema)
-- [Deployment Plan](https://github.com/enockola/tapitude/wiki/Deployment-Plan)
+1. Browser submits the media form.
+2. Controller streams the upload with Busboy.
+3. `FileService.uploadFile` saves the physical file.
+4. `FileService` creates MongoDB file metadata.
+5. The content page stores the returned `fileKey`.
+6. If the post already had media, old media is deleted.
+
+## Profile Images
+
+Creator profile updates can include a profile image.
+
+If a creator uploads a new profile image, the old image should be deleted when the key changes.
+
+## Media Deletion Rules
+
+Media should be deleted when:
+
+- A creator removes media from a post.
+- A creator replaces media on a post.
+- A creator deletes a post.
+- The system deletes the oldest post because the creator exceeded the post limit.
+- A profile image is replaced.
+
+Recommended additional review:
+
+- Confirm admin creator deletion removes related posts and media.
+- Confirm media upload/update routes are creator-owner scoped.
+- Add tests for media deletion to avoid orphaned files.
+
+## Production Storage Recommendation
+
+Local storage is fine for development and controlled demos, but production should use durable object storage.
+
+Recommended future providers:
+
+- AWS S3
+- Cloudflare R2
+- Azure Blob Storage
+- Google Cloud Storage
+- Sponsor-approved storage
+
+Keep `FileService` as the abstraction so controllers do not need to know whether files are local or cloud-hosted.
+
+## File Rules to Confirm
+
+Before production, confirm:
+
+- Maximum file size.
+- Allowed MIME types.
+- Whether videos are required.
+- Whether documents/PDFs are allowed.
+- Whether one post can ever have multiple files.
+- Whether uploaded media needs moderation.
+
